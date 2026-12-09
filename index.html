@@ -194,6 +194,10 @@
                     <a href="https://wa.me/9647711211211?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%AF%D9%83%D8%AA%D9%88%D8%B1%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%AD%D8%AC%D8%B2%20%D9%85%D9%88%D8%B9%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B9%D9%8A%D8%A7%D8%AF%D8%A9." target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 px-5 rounded-xl shadow-md transition active:scale-95 text-sm sm:text-base">
                         <span>💬 واتساب العيادة</span>
                     </a>
+                    <a href="#consultSection" onclick="scrollToConsult(); return false;" class="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-navy-900 font-extrabold py-2.5 px-5 rounded-xl shadow-md transition active:scale-95 text-sm sm:text-base">
+                        <span>🩺 استشارة أونلاين</span>
+                        <span class="consultPriceShort bg-white/60 px-2 py-0.5 rounded-lg text-xs">25 ألف</span>
+                    </a>
                 </div>
 
                 <!-- ترويسة إضافية تظهر عند الطباعة فقط -->
@@ -266,7 +270,7 @@
         <!-- ================================================================= -->
         <!-- نموذج الإدخال الشامل (3 مراحل متكاملة) -->
         <!-- ================================================================= -->
-        <form id="clinicalForm" class="space-y-6 no-print" onsubmit="event.preventDefault(); generateClinicalReport();">
+        <form id="clinicalForm" novalidate class="space-y-6 no-print" onsubmit="event.preventDefault(); generateClinicalReport();">
 
             <!-- ------------------------------------------------------------- -->
             <!-- المرحلة الأولى: القياسات الحيوية والهدف العلاجي -->
@@ -1005,6 +1009,17 @@
                 </div>
             </section>
 
+            <!-- دعوة لحجز الاستشارة المدفوعة بعد التقرير -->
+            <div class="no-print bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-right">
+                    <p class="font-black text-navy-800 text-base sm:text-lg">🩺 تريد الدكتور يراجع تقريرك وتحاليلك بنفسه؟</p>
+                    <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">احجز استشارة أونلاين: قراءة التحاليل و InBody وبرنامج غذائي متكامل مع شرح كامل لحالتك.</p>
+                </div>
+                <button type="button" onclick="scrollToConsult()" class="shrink-0 w-full sm:w-auto bg-navy-800 hover:bg-navy-900 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-md transition active:scale-95">
+                    احجز الاستشارة – <span class="consultPriceFull">25,000</span> د.ع
+                </button>
+            </div>
+
             <!-- أزرار ختامية سفلية -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 no-print">
                 <button type="button" onclick="window.print()" class="bg-navy-800 hover:bg-navy-900 text-white font-extrabold py-4 px-5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
@@ -1018,6 +1033,172 @@
                 </button>
             </div>
         </div>
+
+        <!-- ================================================================= -->
+        <!-- الاستشارة الطبية الشاملة أونلاين (خدمة مدفوعة) -->
+        <!-- ================================================================= -->
+        <section id="consultSection" class="mt-10 space-y-5 no-print scroll-mt-4">
+            <!-- بطاقة تعريف الخدمة والسعر -->
+            <div class="bg-gradient-to-l from-navy-800 via-navy-700 to-tealMed-700 rounded-3xl p-5 sm:p-8 text-white shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-6">
+                    <div>
+                        <span class="inline-block bg-amber-400 text-navy-900 text-xs font-black px-3 py-1 rounded-full mb-2">⭐ خدمة مميزة</span>
+                        <h3 class="text-2xl sm:text-3xl font-black">الاستشارة الطبية الشاملة أونلاين</h3>
+                        <p class="text-tealMed-100 text-sm sm:text-base font-bold mt-1">راجع الدكتور محمد دبو الجبوري من بيتك، بمكالمة أو فيديو أو واتساب</p>
+                    </div>
+                    <div class="bg-white text-navy-800 rounded-2xl px-6 py-4 text-center shadow-lg shrink-0">
+                        <p class="text-xs font-bold text-slate-500">رسوم الاستشارة</p>
+                        <p class="text-3xl font-black text-tealMed-700"><span class="consultPriceFull">25,000</span></p>
+                        <p class="text-xs font-extrabold">دينار عراقي</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div class="bg-white/10 border border-white/20 rounded-2xl p-4">
+                        <p class="font-black text-sm sm:text-base">📞 تواصل مباشر مع الدكتور</p>
+                        <p class="text-xs text-slate-200 mt-1">مكالمة صوتية أو فيديو لمدة <strong class="consultDuration">20</strong> دقيقة</p>
+                    </div>
+                    <div class="bg-white/10 border border-white/20 rounded-2xl p-4">
+                        <p class="font-black text-sm sm:text-base">🔬 قراءة التحاليل</p>
+                        <p class="text-xs text-slate-200 mt-1">تفسير التحاليل المخبرية بالتفصيل وربطها بحالتك</p>
+                    </div>
+                    <div class="bg-white/10 border border-white/20 rounded-2xl p-4">
+                        <p class="font-black text-sm sm:text-base">📊 تحليل الـ InBody</p>
+                        <p class="text-xs text-slate-200 mt-1">قراءة نسبة الدهون والعضلات والماء والدهون الحشوية</p>
+                    </div>
+                    <div class="bg-white/10 border border-white/20 rounded-2xl p-4">
+                        <p class="font-black text-sm sm:text-base">🍽️ برنامج غذائي متكامل</p>
+                        <p class="text-xs text-slate-200 mt-1">مبني على تحاليلك و InBody وحالتك الصحية</p>
+                    </div>
+                    <div class="bg-white/10 border border-white/20 rounded-2xl p-4">
+                        <p class="font-black text-sm sm:text-base">🩺 شرح الحالة وخطة العلاج</p>
+                        <p class="text-xs text-slate-200 mt-1">شرح واضح لحالتك والخطوات العلاجية المطلوبة</p>
+                    </div>
+                    <div class="bg-white/10 border border-white/20 rounded-2xl p-4">
+                        <p class="font-black text-sm sm:text-base">💬 متابعة على الواتساب</p>
+                        <p class="text-xs text-slate-200 mt-1">متابعة واستفسارات لمدة <strong class="consultFollowUp">7</strong> أيام بعد الاستشارة</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نموذج حجز الاستشارة -->
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200/90">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-400 text-navy-900 font-black flex items-center justify-center text-lg">📅</span>
+                    <div>
+                        <h3 class="text-xl font-black text-navy-800">احجز استشارتك الآن</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">املأ البيانات وسيتم تحويلك لواتساب العيادة لتأكيد الموعد والدفع</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="consultName" class="block text-sm font-extrabold text-slate-700 mb-2">الاسم الكامل <span class="text-red-500">*</span></label>
+                        <input type="text" id="consultName" placeholder="مثال: أحمد علي محمود"
+                            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-base font-semibold bg-slate-50/60 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="consultPhone" class="block text-sm font-extrabold text-slate-700 mb-2">رقم الهاتف (واتساب) <span class="text-red-500">*</span></label>
+                        <input type="tel" id="consultPhone" dir="ltr" placeholder="077XXXXXXXX"
+                            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-base font-bold text-right bg-slate-50/60 focus:bg-white transition">
+                    </div>
+
+                    <!-- نوع الاستشارة -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-extrabold text-slate-700 mb-2">طريقة الاستشارة المفضلة <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="consultType" value="مكالمة صوتية" class="sr-only" checked>
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">📞 مكالمة صوتية</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="consultType" value="مكالمة فيديو" class="sr-only">
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">🎥 مكالمة فيديو</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="consultType" value="رسائل واتساب" class="sr-only">
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">💬 رسائل واتساب</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- اليوم والوقت المفضل -->
+                    <div>
+                        <label for="consultDate" class="block text-sm font-extrabold text-slate-700 mb-2">اليوم المفضل</label>
+                        <input type="date" id="consultDate"
+                            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-base font-bold bg-slate-50/60 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="consultTime" class="block text-sm font-extrabold text-slate-700 mb-2">الوقت المفضل</label>
+                        <select id="consultTime" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-sm sm:text-base font-bold bg-slate-50/60 focus:bg-white transition">
+                            <option value="أي وقت مناسب للدكتور">أي وقت مناسب للدكتور</option>
+                            <option value="3:00 – 5:00 عصراً">3:00 – 5:00 عصراً</option>
+                            <option value="5:00 – 7:00 مساءً">5:00 – 7:00 مساءً</option>
+                            <option value="7:00 – 9:00 مساءً">7:00 – 9:00 مساءً</option>
+                        </select>
+                    </div>
+
+                    <!-- ما يملكه المراجع -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-extrabold text-slate-700 mb-2">شنو متوفر عندك حالياً؟ <span class="text-slate-400 font-normal">(اختر الموجود)</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <label class="opt-card cursor-pointer">
+                                <input type="checkbox" id="consultHasLabs" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">🔬 عندي تحاليل حديثة</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="checkbox" id="consultHasInBody" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">📊 عندي فحص InBody</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="checkbox" id="consultAttachReport" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">📋 أرفق تقريري من البرنامج</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- شرح الحالة -->
+                    <div class="md:col-span-2">
+                        <label for="consultNotes" class="block text-sm font-extrabold text-slate-700 mb-2">اشرح حالتك باختصار <span class="text-slate-400 font-normal">(الشكوى، الأمراض، الأدوية، الهدف)</span></label>
+                        <textarea id="consultNotes" rows="4" placeholder="مثال: عندي تكيس مبايض ووزني ثابت من 6 أشهر رغم الرجيم، وآخذ كلوكوفاج 500..."
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-sm font-semibold bg-slate-50/60 focus:bg-white transition"></textarea>
+                    </div>
+                </div>
+
+                <!-- ملاحظة الدفع والإرسال -->
+                <div class="mt-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-1">
+                    <p class="font-black">ℹ️ كيف يتم الحجز؟</p>
+                    <p>1. اضغط زر الحجز، وراح تنفتح محادثة واتساب العيادة وطلبك مكتوب بيها جاهز.</p>
+                    <p>2. أرسل صور التحاليل وورقة الـ InBody بنفس المحادثة.</p>
+                    <p>3. حوّل رسوم الاستشارة على كي كارد وأرسل صورة وصل التحويل بنفس المحادثة لتأكيد الموعد.</p>
+                </div>
+
+                <!-- معلومات الدفع: كي كارد -->
+                <div class="mt-4 p-4 rounded-2xl bg-navy-50 border-2 border-navy-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-center sm:text-right">
+                        <p class="text-xs font-bold text-slate-500">💳 الدفع عن طريق كي كارد (Qi Card)</p>
+                        <p class="text-2xl font-black text-navy-800 tracking-wider mt-0.5" dir="ltr"><span id="qiCardNumber">6949362955</span></p>
+                        <p class="text-xs font-bold text-tealMed-700 mt-0.5">المبلغ: <span class="consultPriceFull">25,000</span> دينار عراقي</p>
+                    </div>
+                    <button type="button" onclick="copyQiCard()" class="w-full sm:w-auto bg-white hover:bg-slate-100 text-navy-800 border-2 border-navy-200 font-extrabold text-sm py-2.5 px-5 rounded-xl transition active:scale-95">
+                        📋 نسخ الرقم
+                    </button>
+                </div>
+
+                <button type="button" onclick="sendConsultBooking()" class="mt-6 w-full bg-gradient-to-l from-navy-800 via-navy-700 to-tealMed-600 hover:from-navy-900 hover:to-tealMed-700 text-white font-black text-base sm:text-lg py-4 px-8 rounded-2xl shadow-xl transition active:scale-[0.99] flex items-center justify-center gap-2">
+                    <span>💬 احجز الاستشارة عبر الواتساب – <span class="consultPriceFull">25,000</span> د.ع</span>
+                </button>
+            </div>
+        </section>
     </main>
 
     <!-- تذييل الموقع -->
@@ -1596,7 +1777,7 @@
                     },
                     {
                         text: `طبق شوربة عدس خفيفة بدون دهن (كوب كبير) + سلطة خضراء`,
-                        tags: ['legumes', 'ibs']
+                        tags: ['legumes', 'ibs', 'gout_limit']
                     },
                     {
                         text: `120 غم صدر دجاج مشوي أو مسلوق مقطع فوق سلطة سيزر صحية (خس، خيار، ليمون، زيت زيتون)`,
@@ -1608,7 +1789,7 @@
                     },
                     {
                         text: `طبق شوربة خضار مشكلة (كوسا، جزر، بروكلي، كرفس) + 100 غم لحم مفروم هبر مشوي`,
-                        tags: ['redmeat']
+                        tags: ['redmeat', 'gout_limit']
                     }
                 ]
             };
@@ -1630,7 +1811,7 @@
                 if (conditions.includes('ibs') && meal.tags.includes('ibs')) {
                     return false;
                 }
-                if (conditions.includes('gerd') && meal.tags.includes('gerd')) {
+                if (conditions.includes('gerd') && (meal.tags.includes('gerd') || meal.tags.includes('nightshades'))) {
                     return false;
                 }
                 if (conditions.includes('gout') && meal.tags.includes('gout_limit')) {
@@ -1984,6 +2165,116 @@ ${r.advicePlainList.slice(0, 4).join('\n')}
             const url = `https://wa.me/${clinicPhone}?text=${encodeURIComponent(text)}`;
             window.open(url, '_blank', 'noopener,noreferrer');
         }
+
+        // =================================================================
+        // الاستشارة الطبية المدفوعة أونلاين
+        // (غيّر السعر أو المدة من هنا فقط وتتحدث بكل الصفحة)
+        // =================================================================
+        const CONSULT_CONFIG = {
+            price: 25000,        // سعر الاستشارة بالدينار العراقي
+            durationMin: 20,     // مدة المكالمة بالدقائق
+            followUpDays: 7,     // أيام المتابعة على الواتساب
+            clinicPhone: '9647711211211',
+            qiCard: '6949362955' // رقم كي كارد لاستلام الدفع
+        };
+
+        function copyQiCard() {
+            const num = CONSULT_CONFIG.qiCard;
+            const done = () => showToast('تم نسخ رقم كي كارد: ' + num, '✅');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(num).then(done).catch(fallback);
+            } else {
+                fallback();
+            }
+            function fallback() {
+                const t = document.createElement('textarea');
+                t.value = num;
+                t.style.position = 'fixed';
+                t.style.opacity = '0';
+                document.body.appendChild(t);
+                t.select();
+                try { document.execCommand('copy'); done(); } catch (e) { showToast('انسخ الرقم يدوياً: ' + num); }
+                document.body.removeChild(t);
+            }
+        }
+
+        function initConsultSection() {
+            const full = CONSULT_CONFIG.price.toLocaleString('en-US');
+            const short = CONSULT_CONFIG.price % 1000 === 0 ? `${CONSULT_CONFIG.price / 1000} ألف` : full;
+            document.querySelectorAll('.consultPriceFull').forEach(el => el.textContent = full);
+            document.querySelectorAll('.consultPriceShort').forEach(el => el.textContent = short);
+            document.querySelectorAll('.consultDuration').forEach(el => el.textContent = CONSULT_CONFIG.durationMin);
+            document.querySelectorAll('.consultFollowUp').forEach(el => el.textContent = CONSULT_CONFIG.followUpDays);
+            document.getElementById('qiCardNumber').textContent = CONSULT_CONFIG.qiCard;
+            const d = new Date();
+            const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            document.getElementById('consultDate').min = today;
+        }
+
+        function scrollToConsult() {
+            // تعبئة الاسم والهاتف تلقائياً من بيانات التقييم إن وجدت
+            const cName = document.getElementById('consultName');
+            const cPhone = document.getElementById('consultPhone');
+            if (!cName.value.trim()) cName.value = document.getElementById('patientName').value.trim();
+            if (!cPhone.value.trim()) cPhone.value = document.getElementById('patientPhone').value.trim();
+            if (globalReportSummary) document.getElementById('consultAttachReport').checked = true;
+            document.getElementById('consultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function sendConsultBooking() {
+            const name = document.getElementById('consultName').value.trim();
+            const phone = document.getElementById('consultPhone').value.trim();
+            const digits = phone.replace(/\D/g, '');
+
+            if (name.length < 3) {
+                showToast('يرجى كتابة الاسم الكامل');
+                document.getElementById('consultName').focus();
+                return;
+            }
+            if (digits.length < 10) {
+                showToast('يرجى كتابة رقم هاتف صحيح للتواصل');
+                document.getElementById('consultPhone').focus();
+                return;
+            }
+
+            const type = document.querySelector('input[name="consultType"]:checked').value;
+            const dateVal = document.getElementById('consultDate').value;
+            const dateText = dateVal
+                ? new Date(dateVal + 'T12:00:00').toLocaleDateString('ar-IQ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+                : 'حسب أقرب موعد متاح';
+            const time = document.getElementById('consultTime').value;
+            const hasLabs = document.getElementById('consultHasLabs').checked;
+            const hasInBody = document.getElementById('consultHasInBody').checked;
+            const attachReport = document.getElementById('consultAttachReport').checked;
+            const notes = document.getElementById('consultNotes').value.trim();
+            const price = CONSULT_CONFIG.price.toLocaleString('en-US');
+
+            let msg = `*🩺 طلب حجز استشارة طبية أونلاين*
+*عيادة الدكتور محمد دبو الجبوري*
+================================
+• *الاسم:* ${name}
+• *الهاتف:* ${phone}
+• *طريقة الاستشارة:* ${type}
+• *اليوم المفضل:* ${dateText}
+• *الوقت المفضل:* ${time}
+• *التحاليل:* ${hasLabs ? 'متوفرة (سأرسل الصور هنا)' : 'غير متوفرة حالياً'}
+• *InBody:* ${hasInBody ? 'متوفر (سأرسل الصورة هنا)' : 'غير متوفر حالياً'}
+${notes ? `\n*📝 شرح الحالة:*\n${notes}\n` : ''}
+*💰 رسوم الاستشارة:* ${price} دينار عراقي
+*💳 الدفع:* كي كارد ${CONSULT_CONFIG.qiCard}
+سأرسل صورة وصل التحويل هنا، يرجى تأكيد الموعد.`;
+
+            if (attachReport) {
+                const rep = buildFormattedTextReport();
+                if (rep) msg += `\n\n================================\n${rep}`;
+            }
+
+            const url = `https://wa.me/${CONSULT_CONFIG.clinicPhone}?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            showToast('تم تجهيز طلبك، أكمل الإرسال في الواتساب وأرفق صور التحاليل', '✅');
+        }
+
+        initConsultSection();
     </script>
 </body>
 </html>
