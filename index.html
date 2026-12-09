@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيادة الدكتور محمد دبو الجبوري | النظام السريري المتكامل للتغذية العلاجية</title>
+    <!-- خطوط عربية طبية واضحة وأنيقة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            600: '#1e3a8a',
+                            700: '#172554',
+                            800: '#0f172a',
+                            900: '#090d16',
+                        },
+                        tealMed: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #f4f7fa;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* تنسيق البطاقات التفاعلية للاختيار */
+        .opt-card input:checked + .opt-box {
+            background-color: #f0fdfa;
+            border-color: #0d9488;
+            color: #0f766e;
+            box-shadow: 0 4px 14px rgba(13, 148, 136, 0.14);
+        }
+        .opt-card input:checked + .opt-box .dot-check {
+            background-color: #0d9488;
+            border-color: #0d9488;
+        }
+        .opt-card input:checked + .opt-box .dot-check::after {
+            content: '✓';
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* بطاقات الاستبعاد باللون الأحمر الهادئ عند التحديد */
+        .excl-card input:checked + .excl-box {
+            background-color: #fef2f2;
+            border-color: #ef4444;
+            color: #b91c1c;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.12);
+        }
+
+        /* شريط التمرير الناعم للأيام */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* تنسيقات الطباعة الطبية الاحترافية A4 */
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                font-size: 11.5pt;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-flex {
+                display: flex !important;
+            }
+            .print-wrapper {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+                margin-bottom: 12px !important;
+                background: #ffffff !important;
+            }
+            header {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border-bottom: 3px solid #0f766e !important;
+                padding: 0 0 12px 0 !important;
+                box-shadow: none !important;
+            }
+            header * {
+                color: #0f172a !important;
+            }
+            .print-badge-dark {
+                background-color: #f1f5f9 !important;
+                color: #0f172a !important;
+                border: 1px solid #94a3b8 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-tealMed-100 selection:text-tealMed-800">
+
+    <!-- صندوق الإشعارات والتنبيهات المخصص -->
+    <div id="toastAlert" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 no-print w-11/12 max-w-md">
+        <div id="toastInner" class="bg-navy-800 text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center justify-between gap-3 border border-slate-600">
+            <div class="flex items-center gap-3">
+                <span id="toastIcon" class="text-xl">⚠️</span>
+                <span id="toastText" class="font-bold text-sm sm:text-base">رسالة تنبيه</span>
+            </div>
+            <button onclick="hideToast()" class="text-slate-300 hover:text-white font-bold text-xl px-2">&times;</button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. الترويسة والهوية البصرية الفاخرة للعيادة -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-l from-navy-800 via-navy-700 to-tealMed-800 text-white shadow-xl">
+        <div class="max-w-5xl mx-auto px-4 py-5 sm:py-7">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-5">
+                <!-- معلومات الطبيب والعيادة -->
+                <div class="flex flex-col sm:flex-row items-center text-center sm:text-right gap-4">
+                    <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/25 flex flex-col items-center justify-center shadow-inner shrink-0">
+                        <svg class="w-10 h-10 text-tealMed-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                        <span class="text-[10px] font-extrabold tracking-wider text-tealMed-200 mt-1">CLINICAL PRO</span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                            <span class="bg-tealMed-500/25 border border-tealMed-400/40 text-tealMed-100 text-xs font-bold px-3 py-0.5 rounded-full">
+                                العيادة الاستشارية للتغذية العلاجية والسمنة
+                            </span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                            الدكتور محمد دبو الجبوري
+                        </h1>
+                        <p class="text-tealMed-200 text-sm sm:text-base font-bold mt-0.5">
+                            أخصائي التغذية العلاجية والسريرية والسمنة
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-200 mt-2">
+                            <span class="flex items-center gap-1">
+                                📍 <strong>تكريت - شارع زيونة - مجمع زيونة الطبي</strong>
+                            </span>
+                            <span class="flex items-center gap-1 text-tealMed-200">
+                                🕒 الدوام: 3:00 عصراً – 9:00 مساءً
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار التواصل السريع + معلومات الطباعة -->
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full sm:w-auto no-print">
+                    <a href="tel:07711211211" class="flex items-center justify-center gap-2 bg-white text-navy-800 hover:bg-slate-100 font-extrabold py-2.5 px-5 rounded-xl shadow-md transition active:scale-95 text-sm sm:text-base">
+                        <span>📞 حجز مباشر:</span>
+                        <span dir="ltr" class="text-tealMed-700">07711211211</span>
+                    </a>
+                    <a href="https://wa.me/9647711211211?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%AF%D9%83%D8%AA%D9%88%D8%B1%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%AD%D8%AC%D8%B2%20%D9%85%D9%88%D8%B9%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B9%D9%8A%D8%A7%D8%AF%D8%A9." target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 px-5 rounded-xl shadow-md transition active:scale-95 text-sm sm:text-base">
+                        <span>💬 واتساب العيادة</span>
+                    </a>
+                </div>
+
+                <!-- ترويسة إضافية تظهر عند الطباعة فقط -->
+                <div class="hidden print-only text-left border-r-2 border-slate-300 pr-4">
+                    <p class="font-extrabold text-sm">هاتف الحجز: <span dir="ltr">07711211211</span></p>
+                    <p id="printHeaderDate" class="text-xs text-slate-600 mt-1"></p>
+                    <p class="text-xs font-bold text-tealMed-700 mt-0.5">ملف التقييم والبرنامج الغذائي المعتمد</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- الحاوية الرئيسية للتطبيق -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 print-wrapper">
+
+        <!-- شريط التحكم العلوي: التبديل بين وضع المريض ووضع العيادة السريع -->
+        <div id="modeControlBar" class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-slate-200/90 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-tealMed-50 text-tealMed-700 flex items-center justify-center font-black text-lg shrink-0">
+                    🩺
+                </div>
+                <div>
+                    <h2 class="font-extrabold text-navy-800 text-base">نظام التقييم السريري والبرنامج الغذائي</h2>
+                    <p class="text-xs text-slate-500">اختر طريقة الإدخال المناسبة لك أو للعيادة</p>
+                </div>
+            </div>
+
+            <!-- أزرار التبديل -->
+            <div class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto border border-slate-200">
+                <button type="button" id="btnModeWizard" onclick="setFormMode('wizard')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition bg-white text-navy-800 shadow-sm">
+                    👤 وضع المريض (خطوة بخطوة)
+                </button>
+                <button type="button" id="btnModeClinic" onclick="setFormMode('clinic')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-navy-800">
+                    ⚡ وضع العيادة السريع (شاشة واحدة)
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التقدم الذكي (Stepper) يظهر في وضع المريض -->
+        <div id="stepperBar" class="mb-6 no-print">
+            <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                <button type="button" onclick="goToStep(1)" id="stepTab1" class="flex items-center gap-2.5 p-3 sm:p-4 rounded-2xl border-2 border-tealMed-600 bg-white shadow-sm text-right transition">
+                    <span id="stepNum1" class="w-8 h-8 rounded-xl bg-tealMed-600 text-white font-black flex items-center justify-center text-sm shrink-0">1</span>
+                    <div class="overflow-hidden">
+                        <span class="block text-[11px] font-bold text-tealMed-600">المرحلة الأولى</span>
+                        <span class="block text-xs sm:text-sm font-extrabold text-navy-800 truncate">القياسات والهدف</span>
+                    </div>
+                </button>
+
+                <button type="button" onclick="goToStep(2)" id="stepTab2" class="flex items-center gap-2.5 p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white/70 text-right transition">
+                    <span id="stepNum2" class="w-8 h-8 rounded-xl bg-slate-200 text-slate-600 font-black flex items-center justify-center text-sm shrink-0">2</span>
+                    <div class="overflow-hidden">
+                        <span class="block text-[11px] font-bold text-slate-400">المرحلة الثانية</span>
+                        <span class="block text-xs sm:text-sm font-extrabold text-slate-600 truncate">الفحص السريري</span>
+                    </div>
+                </button>
+
+                <button type="button" onclick="goToStep(3)" id="stepTab3" class="flex items-center gap-2.5 p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white/70 text-right transition">
+                    <span id="stepNum3" class="w-8 h-8 rounded-xl bg-slate-200 text-slate-600 font-black flex items-center justify-center text-sm shrink-0">3</span>
+                    <div class="overflow-hidden">
+                        <span class="block text-[11px] font-bold text-slate-400">المرحلة الثالثة</span>
+                        <span class="block text-xs sm:text-sm font-extrabold text-slate-600 truncate">تفضيلات الطعام</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- نموذج الإدخال الشامل (3 مراحل متكاملة) -->
+        <!-- ================================================================= -->
+        <form id="clinicalForm" class="space-y-6 no-print" onsubmit="event.preventDefault(); generateClinicalReport();">
+
+            <!-- ------------------------------------------------------------- -->
+            <!-- المرحلة الأولى: القياسات الحيوية والهدف العلاجي -->
+            <!-- ------------------------------------------------------------- -->
+            <section id="stepSection1" class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200/90">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-navy-700 text-white font-black flex items-center justify-center text-lg">1</span>
+                        <div>
+                            <h3 class="text-xl font-black text-navy-800">القياسات الحيوية والهدف العلاجي</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">أدخل البيانات بدقة لحساب معدل الحرق والسعرات العلاجية</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- الاسم الكامل -->
+                    <div>
+                        <label for="patientName" class="block text-sm font-extrabold text-slate-700 mb-2">
+                            الاسم الكامل للمراجع <span class="text-slate-400 font-normal">(يفضل كتابته للتقرير)</span>
+                        </label>
+                        <input type="text" id="patientName" placeholder="مثال: أحمد علي محمود"
+                            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-base font-semibold bg-slate-50/60 focus:bg-white transition">
+                    </div>
+
+                    <!-- رقم الهاتف -->
+                    <div>
+                        <label for="patientPhone" class="block text-sm font-extrabold text-slate-700 mb-2">
+                            رقم الهاتف (واتساب) <span class="text-slate-400 font-normal">(اختياري للمتابعة)</span>
+                        </label>
+                        <input type="tel" id="patientPhone" dir="ltr" placeholder="077XXXXXXXX"
+                            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-base font-bold text-right bg-slate-50/60 focus:bg-white transition">
+                    </div>
+
+                    <!-- الجنس -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-extrabold text-slate-700 mb-2">الجنس <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="gender" value="male" class="sr-only" checked>
+                                <div class="opt-box flex items-center justify-between p-4 rounded-xl border-2 border-slate-200 bg-white transition">
+                                    <span class="font-extrabold text-base flex items-center gap-2"><span>👨</span> ذكر</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                                </div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="gender" value="female" class="sr-only">
+                                <div class="opt-box flex items-center justify-between p-4 rounded-xl border-2 border-slate-200 bg-white transition">
+                                    <span class="font-extrabold text-base flex items-center gap-2"><span>👩</span> أنثى</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- العمر والوزن والطول -->
+                    <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="age" class="block text-sm font-extrabold text-slate-700 mb-2">العمر (سنة) <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input type="number" id="age" min="18" max="110" inputmode="numeric" placeholder="30" required
+                                    class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-lg font-black bg-slate-50/60 focus:bg-white transition">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">سنة</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="weight" class="block text-sm font-extrabold text-slate-700 mb-2">الوزن الحالي (كغم) <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input type="number" id="weight" min="15" max="300" step="0.1" inputmode="decimal" placeholder="88" required
+                                    class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-lg font-black bg-slate-50/60 focus:bg-white transition">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">كغم</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="height" class="block text-sm font-extrabold text-slate-700 mb-2">الطول (سم) <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input type="number" id="height" min="70" max="240" inputmode="numeric" placeholder="172" required
+                                    class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-lg font-black bg-slate-50/60 focus:bg-white transition">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">سم</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- قياسات متقدمة اختيارية (InBody / محيط الخصر) -->
+                    <div class="md:col-span-2 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                        <button type="button" onclick="toggleInBody()" class="w-full flex items-center justify-between text-right font-extrabold text-sm text-navy-700">
+                            <span class="flex items-center gap-2">
+                                <span>📊</span> قياسات متقدمة اختيارية (جهاز InBody / محيط الخصر)
+                            </span>
+                            <span id="inbodyToggleIcon" class="text-tealMed-600 text-xs bg-tealMed-50 px-2.5 py-1 rounded-lg border border-tealMed-200">+ إظهار الحقول</span>
+                        </button>
+                        <div id="inbodyFields" class="hidden grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200">
+                            <div>
+                                <label for="waist" class="block text-xs font-bold text-slate-600 mb-1.5">محيط الخصر (سم)</label>
+                                <input type="number" id="waist" min="40" max="200" placeholder="مثال: 95"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:border-tealMed-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="bodyFat" class="block text-xs font-bold text-slate-600 mb-1.5">نسبة الدهون % (InBody)</label>
+                                <input type="number" id="bodyFat" min="3" max="70" step="0.1" placeholder="مثال: 32.5"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:border-tealMed-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="muscleMass" class="block text-xs font-bold text-slate-600 mb-1.5">كتلة العضلات كغم (InBody)</label>
+                                <input type="number" id="muscleMass" min="10" max="100" step="0.1" placeholder="مثال: 31.0"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:border-tealMed-600 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- مستوى النشاط اليومي -->
+                    <div class="md:col-span-2">
+                        <label for="activity" class="block text-sm font-extrabold text-slate-700 mb-2">مستوى النشاط والحركة اليومية <span class="text-red-500">*</span></label>
+                        <select id="activity" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-tealMed-600 focus:outline-none text-sm sm:text-base font-bold bg-slate-50/60 focus:bg-white transition">
+                            <option value="1.2">خامل / قليل الحركة (عمل مكتبي، جلوس طويل، بدون رياضة)</option>
+                            <option value="1.375" selected>نشاط خفيف (مشي بسيط أو حركة منزلية 1-3 أيام بالأسبوع)</option>
+                            <option value="1.55">نشاط متوسط (مشي سريع أو رياضة منتظمة 3-5 أيام بالأسبوع)</option>
+                            <option value="1.725">نشاط عالي (عمل بدني شاق أو تمارين رياضية مكثفة يومياً)</option>
+                        </select>
+                    </div>
+
+                    <!-- الهدف العلاجي الأساسي -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-extrabold text-slate-700 mb-2">الهدف العلاجي الأساسي <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="goal" value="lose" class="sr-only" checked>
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">📉 إنقاص الوزن الصحي</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="goal" value="sculpt" class="sr-only">
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">✨ نحت الجسم وتقليل الدهون</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="goal" value="insulin" class="sr-only">
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">🩺 علاج مقاومة الإنسولين / PCOS</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="goal" value="gain" class="sr-only">
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">💪 زيادة الوزن وبناء العضل</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="goal" value="maintain" class="sr-only">
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">⚖️ تثبيت الوزن والمحافظة</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="goal" value="therapeutic" class="sr-only">
+                                <div class="opt-box flex items-center justify-between p-3.5 rounded-xl border-2 border-slate-200 bg-white transition h-full">
+                                    <span class="font-extrabold text-sm">🏥 تغذية علاجية لمرض مزمن</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- زر الانتقال للمرحلة الثانية (في وضع المريض) -->
+                <div class="mt-7 flex justify-end wizard-nav-btn">
+                    <button type="button" onclick="validateAndNextStep(1, 2)" class="w-full sm:w-auto bg-navy-700 hover:bg-navy-800 text-white font-extrabold py-3.5 px-8 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <span>التالي: الفحص السريري والأسئلة</span>
+                        <span>←</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ------------------------------------------------------------- -->
+            <!-- المرحلة الثانية: الفحص السريري والأسئلة التشخيصية الذكية -->
+            <!-- ------------------------------------------------------------- -->
+            <section id="stepSection2" class="hidden bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200/90">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                    <span class="w-10 h-10 rounded-2xl bg-tealMed-600 text-white font-black flex items-center justify-center text-lg">2</span>
+                    <div>
+                        <h3 class="text-xl font-black text-navy-800">الفحص السريري والأسئلة التشخيصية</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">حدد أي حالة صحية أو عرض تعاني منه لتكييف النظام العلاجي بدقة</p>
+                    </div>
+                </div>
+
+                <!-- الحالة الصحية والأمراض المزمنة -->
+                <div class="mb-6">
+                    <label class="block text-sm font-extrabold text-slate-800 mb-3">
+                        أولاً: هل تعاني من أي من الحالات الصحية التالية؟ <span class="text-slate-400 font-normal">(يمكن اختيار أكثر من حالة)</span>
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" id="condHealthy" value="healthy" class="sr-only" checked onchange="handleHealthyToggle(this)">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-extrabold text-xs sm:text-sm text-center transition">
+                                ✅ سليم (لا يوجد)
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="insulin_res" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🩸 مقاومة إنسولين
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="diabetes" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                💉 سكري النوع الثاني
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="bp" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                ❤️ ارتفاع ضغط الدم
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="cholesterol" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🧈 ارتفاع الدهون/الكوليسترول
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="thyroid" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🦋 خمول الغدة الدرقية
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="pcos" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🌸 تكيس المبايض (PCOS)
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="ibs" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🌀 القولون العصبي
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="gerd" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🔥 ارتجاع المريء / قرحة
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="gout" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🦶 النقرس (اليوريك أسيد)
+                            </div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="kidney" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">🫘 مرض الكلى</div>
+                        </label>
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" value="pregnancy" class="cond-item sr-only" onchange="handleCondItem()">
+                            <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🤱 حمل أو رضاعة طبيعية
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- الأدوية والتحاليل -->
+                <div class="mb-6 bg-navy-50/70 p-4 rounded-2xl border border-navy-100">
+                    <label for="medsAndLabs" class="block text-sm font-extrabold text-navy-800 mb-1.5">
+                        ثانياً: الأدوية الحالية أو نتائج التحاليل المهمة <span class="text-slate-500 font-normal">(اختياري)</span>
+                    </label>
+                    <input type="text" id="medsAndLabs" placeholder="مثال: كلوكوفاج 500، ثايروكسين 50، نقص فيتامين D، مخزون الحديد، تراكمي 6.4..."
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:border-tealMed-600 focus:outline-none">
+                </div>
+
+                <!-- أسئلة نمط الحياة والعادات الغذائية -->
+                <div class="space-y-4">
+                    <h4 class="text-sm font-extrabold text-slate-800">ثالثاً: نمط الحياة والعادات اليومية (أسئلة الدكتور):</h4>
+
+                    <!-- 1. عدد الوجبات -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="block font-bold text-sm text-slate-800 mb-2.5">1. كم وجبة تتناول في يومك عادةً؟</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_meals" value="1-2" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">وجبة أو وجبتين فقط</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_meals" value="3" class="sr-only" checked>
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">3 وجبات رئيسية</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_meals" value="snacking" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">نقرشات مستمرة طوال اليوم</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 2. شرب الماء -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="block font-bold text-sm text-slate-800 mb-2.5">2. ما هي كمية شربك للماء يومياً؟</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_water" value="low" class="sr-only" checked>
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">أقل من لتر (أقل من 4 أكواب)</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_water" value="medium" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">من 1 إلى 2 لتر يومياً</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_water" value="high" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">أكثر من 2 لتر يومياً</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 3. جودة النوم -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="block font-bold text-sm text-slate-800 mb-2.5">3. كيف هي طبيعة نومك وساعات الليل؟</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_sleep" value="good" class="sr-only" checked>
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">منتظم (7 - 8 ساعات ليلاً)</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_sleep" value="late" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">سهر متأخر ونوم متقطع</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_sleep" value="short" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">قليل جداً (أقل من 6 ساعات)</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 4. الجوع الليلي والحلويات -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="block font-bold text-sm text-slate-800 mb-2.5">4. هل تعاني من رغبة شديدة بالحلويات أو جوع ليلي؟</span>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_cravings" value="yes" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">نعم بكثرة</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_cravings" value="sometimes" class="sr-only" checked>
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">أحياناً</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_cravings" value="no" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">لا</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 5. المنبهات والمشروبات -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <span class="block font-bold text-sm text-slate-800 mb-2.5">5. ما هي عادتك مع الشاي والقهوة والمشروبات؟</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_drinks" value="sugar_tea" class="sr-only" checked>
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">شاي أو قهوة مع سكر</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_drinks" value="no_sugar" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">شاي/قهوة بدون سكر</div>
+                            </label>
+                            <label class="opt-card cursor-pointer">
+                                <input type="radio" name="q_drinks" value="soda" class="sr-only">
+                                <div class="opt-box p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center">مشروبات غازية أو طاقة</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار التنقل في وضع المريض -->
+                <div class="mt-7 flex flex-col sm:flex-row justify-between gap-3 wizard-nav-btn">
+                    <button type="button" onclick="goToStep(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold py-3.5 px-6 rounded-xl transition">
+                        → السابق: القياسات
+                    </button>
+                    <button type="button" onclick="goToStep(3)" class="bg-navy-700 hover:bg-navy-800 text-white font-extrabold py-3.5 px-8 rounded-xl shadow-md transition">
+                        التالي: تفضيلات الطعام ←
+                    </button>
+                </div>
+            </section>
+
+            <!-- ------------------------------------------------------------- -->
+            <!-- المرحلة الثالثة: تفضيلات الطعام والاستبعاد الذكي -->
+            <!-- ------------------------------------------------------------- -->
+            <section id="stepSection3" class="hidden bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200/90">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                    <span class="w-10 h-10 rounded-2xl bg-navy-700 text-white font-black flex items-center justify-center text-lg">3</span>
+                    <div>
+                        <h3 class="text-xl font-black text-navy-800">تفضيلات الطعام والاستبعاد الذكي</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">اختر الأطعمة التي لا تأكلها ليتم استبدالها تلقائياً في جدولك الأسبوعي</p>
+                    </div>
+                </div>
+
+                <!-- الأكلات المستبعدة -->
+                <div class="mb-6">
+                    <label class="block text-sm font-extrabold text-slate-800 mb-3">
+                        حدد الأكلات التي لا تأكلها أو تسبب لك حساسية / انزعاجاً:
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                        <label class="opt-card cursor-pointer">
+                            <input type="checkbox" id="exclNone" value="none" class="sr-only" checked onchange="handleExclNone(this)">
+                            <div class="opt-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-extrabold text-xs sm:text-sm text-center transition">
+                                ✅ آكل كل شيء
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="eggs" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🥚 البيض
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="dairy" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🥛 الحليب والألبان
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="fish" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🐟 السمك والبحريات
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="redmeat" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🥩 اللحوم الحمراء
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="chicken" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🍗 الدجاج
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="legumes" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🫘 البقوليات والعدس
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="nuts" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🥜 المكسرات
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="gluten" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🍞 القمح والغلوتين
+                            </div>
+                        </label>
+                        <label class="excl-card cursor-pointer">
+                            <input type="checkbox" value="nightshades" class="excl-item sr-only" onchange="handleExclItem()">
+                            <div class="excl-box p-3.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-xs sm:text-sm text-center transition">
+                                🍆 الباذنجان/الطماطم
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="mt-4">
+                        <label for="customExcluded" class="block text-xs font-bold text-slate-600 mb-1.5">أكلات أخرى لا تفضلها أو ملاحظات غذائية إضافية:</label>
+                        <input type="text" id="customExcluded" placeholder="اكتب أي طعام آخر لا تفضله هنا..."
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:border-tealMed-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- اختيار نمط الأكل المفضل -->
+                <div class="mb-6">
+                    <label class="block text-sm font-extrabold text-slate-800 mb-3">اختر نمط النظام الغذائي المفضل لك:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="opt-card cursor-pointer">
+                            <input type="radio" name="dietStyle" value="iraqi_home" class="sr-only" checked>
+                            <div class="opt-box p-4 rounded-xl border-2 border-slate-200 bg-white transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-extrabold text-sm sm:text-base">🍲 أكل بيتي وعراقي صحي معتاد</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                                </div>
+                                <p class="text-xs text-slate-500">نفس طبخ البيت العراقي لكن بكميات محسوبة وطريقة صحية</p>
+                            </div>
+                        </label>
+
+                        <label class="opt-card cursor-pointer">
+                            <input type="radio" name="dietStyle" value="budget" class="sr-only">
+                            <div class="opt-box p-4 rounded-xl border-2 border-slate-200 bg-white transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-extrabold text-sm sm:text-base">🥗 نظام اقتصادي وبسيط</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                                </div>
+                                <p class="text-xs text-slate-500">مكونات متوفرة في كل منزل وغير مكلفة وسهلة التحضير</p>
+                            </div>
+                        </label>
+
+                        <label class="opt-card cursor-pointer">
+                            <input type="radio" name="dietStyle" value="lowcarb" class="sr-only">
+                            <div class="opt-box p-4 rounded-xl border-2 border-slate-200 bg-white transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-extrabold text-sm sm:text-base">🥩 قليل الكربوهيدرات (Low-Carb)</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                                </div>
+                                <p class="text-xs text-slate-500">مثالي لحرق الدهون العنيدة ومقاومة الإنسولين وتكيس المبايض</p>
+                            </div>
+                        </label>
+
+                        <label class="opt-card cursor-pointer">
+                            <input type="radio" name="dietStyle" value="if168" class="sr-only">
+                            <div class="opt-box p-4 rounded-xl border-2 border-slate-200 bg-white transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-extrabold text-sm sm:text-base">⏳ صيام متقطع (16/8)</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                                </div>
+                                <p class="text-xs text-slate-500">تنظيم الوجبات خلال 8 ساعات وصيام 16 ساعة لرفع الحرق</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- أزرار الإنهاء والتوليد -->
+                <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button type="button" onclick="goToStep(2)" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold py-4 px-6 rounded-2xl transition wizard-nav-btn">
+                        → السابق: الفحص السريري
+                    </button>
+
+                    <button type="submit" class="w-full sm:flex-1 bg-gradient-to-l from-navy-800 via-navy-700 to-tealMed-600 hover:from-navy-900 hover:to-tealMed-700 text-white font-black text-base sm:text-lg py-4 px-8 rounded-2xl shadow-xl hover:shadow-2xl transition transform active:scale-[0.99] flex items-center justify-center gap-3">
+                        <span>📋 إصدار التقرير السريري والبرنامج الغذائي</span>
+                    </button>
+                </div>
+            </section>
+        </form>
+
+        <!-- ================================================================= -->
+        <!-- المرحلة الرابعة: التقرير السريري الشامل والبرنامج الغذائي (7 أيام) -->
+        <!-- ================================================================= -->
+        <div id="clinicalReportView" class="hidden space-y-6">
+
+            <!-- شريط أدوات التحكم بالتقرير (تعديل البيانات / طباعة / واتساب / نسخ) -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+                <button type="button" onclick="editInputsAgain()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-navy-800 font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition">
+                    <span>✏️ تعديل البيانات</span>
+                </button>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="copyReportText()" class="flex items-center gap-1.5 bg-navy-50 hover:bg-navy-100 text-navy-800 border border-navy-200 font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition">
+                        <span>📄 نسخ التقرير</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="flex items-center gap-1.5 bg-navy-800 hover:bg-navy-900 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition">
+                        <span>🖨️ طباعة (A4)</span>
+                    </button>
+                    <button type="button" onclick="sendToClinicWhatsApp()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition">
+                        <span>💬 إرسال لواتساب العيادة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 1. بطاقة التشخيص والمؤشرات الحيوية -->
+            <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <span class="inline-block bg-tealMed-50 text-tealMed-700 border border-tealMed-200 text-xs font-extrabold px-3 py-0.5 rounded-full mb-1">
+                            بطاقة التشخيص والمؤشرات الحيوية
+                        </span>
+                        <h2 id="repPatientName" class="text-2xl font-black text-navy-800">المراجع الكريم</h2>
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-600 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 space-y-0.5">
+                        <p id="repMetaLine1"></p>
+                        <p id="repMetaLine2" class="text-tealMed-700"></p>
+                    </div>
+                </div>
+
+                <!-- الشبكة الرباعية للمؤشرات -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <!-- السعرات العلاجية -->
+                    <div class="bg-gradient-to-br from-navy-800 to-navy-700 text-white rounded-2xl p-4 shadow-sm print-badge-dark">
+                        <span class="text-xs font-bold text-tealMed-200">السعرات العلاجية الموصى بها</span>
+                        <div class="flex items-baseline gap-1.5 mt-1">
+                            <span id="repTargetCal" class="text-3xl font-black">0</span>
+                            <span class="text-xs font-bold">سعرة / يوم</span>
+                        </div>
+                        <p id="repDietStyleLabel" class="text-[11px] bg-white/15 inline-block px-2.5 py-0.5 rounded-lg mt-2 font-bold"></p>
+                    </div>
+
+                    <!-- مؤشر كتلة الجسم BMI -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <span class="text-xs font-bold text-slate-500">مؤشر كتلة الجسم (BMI)</span>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span id="repBMI" class="text-3xl font-black text-navy-800">0</span>
+                            <span id="repBMIBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg"></span>
+                        </div>
+                        <!-- شريط مؤشر BMI البصري -->
+                        <div class="w-full h-2 bg-slate-200 rounded-full mt-2.5 overflow-hidden flex">
+                            <div class="bg-sky-400 w-1/4" title="نقص وزن"></div>
+                            <div class="bg-emerald-500 w-1/4" title="مثالي"></div>
+                            <div class="bg-amber-400 w-1/4" title="زيادة وزن"></div>
+                            <div class="bg-red-500 w-1/4" title="سمنة"></div>
+                        </div>
+                        <div class="relative w-full h-2">
+                            <span id="bmiPointer" class="absolute -top-1 w-3 h-3 bg-navy-900 border-2 border-white rounded-full shadow transition-all duration-500" style="right: 50%;"></span>
+                        </div>
+                    </div>
+
+                    <!-- الوزن المثالي والمدة التقديرية -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <span class="text-xs font-bold text-slate-500">الوزن المثالي والخطة الزمنية</span>
+                        <p class="text-sm font-extrabold text-navy-800 mt-1.5">
+                            المثالي لطولك: <span id="repIdealRange" class="text-tealMed-700 font-black"></span>
+                        </p>
+                        <p id="repGoalPlan" class="text-xs font-bold text-slate-600 mt-1.5 leading-relaxed"></p>
+                    </div>
+
+                    <!-- الحرق والماء -->
+                    <div class="bg-tealMed-50/70 border border-tealMed-200 rounded-2xl p-4">
+                        <span class="text-xs font-bold text-tealMed-800">معدل الحرق واحتياج الماء</span>
+                        <p class="text-xs font-bold text-slate-700 mt-1">الحرق الأساسي (BMR): <span id="repBMR" class="font-black text-navy-800"></span></p>
+                        <p class="text-xs font-bold text-slate-700 mt-0.5">الحرق الكلي (TDEE): <span id="repTDEE" class="font-black text-navy-800"></span></p>
+                        <p class="text-xs font-extrabold text-tealMed-800 mt-1.5 pt-1.5 border-t border-tealMed-200">
+                            💧 الماء: <span id="repWater" class="text-sm font-black"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- شريط قياسات InBody إن وجدت -->
+                <div id="repInBodyBox" class="hidden mb-5 p-3.5 rounded-2xl bg-navy-50 border border-navy-100 flex flex-wrap items-center justify-around gap-4 text-xs sm:text-sm font-bold text-navy-800">
+                </div>
+
+                <!-- توزيع الماكروز بالغرام والنسبة المئوية -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs sm:text-sm font-black text-navy-800">توزيع المغذيات العلاجية اليومية (Macros):</h4>
+                        <span id="repMacroRatios" class="text-xs font-bold text-slate-500"></span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="block text-xs font-bold text-slate-500">🥩 البروتين (<span id="repProtPct"></span>%)</span>
+                            <span id="repProtGrams" class="text-lg sm:text-2xl font-black text-navy-800">0 غ</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="block text-xs font-bold text-slate-500">🌾 الكربوهيدرات (<span id="repCarbPct"></span>%)</span>
+                            <span id="repCarbGrams" class="text-lg sm:text-2xl font-black text-tealMed-700">0 غ</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="block text-xs font-bold text-slate-500">🫒 الدهون الصحية (<span id="repFatPct"></span>%)</span>
+                            <span id="repFatGrams" class="text-lg sm:text-2xl font-black text-amber-600">0 غ</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. الجدول الغذائي التفاعلي (7 أيام + تبديل ذكي لكل وجبة) -->
+            <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90 print-card">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <h3 class="text-xl font-black text-navy-800 flex items-center gap-2">
+                            <span>🍽️</span> الجدول الغذائي الأسبوعي المخصص (7 أيام)
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            مرتب حسب حالتك الصحية واستبعاداتك. اضغط على <strong>"🔄 تبديل الوجبة"</strong> بجانب أي وجبة لتغييرها فوراً.
+                        </p>
+                    </div>
+                    <div id="repExcludedPill" class="hidden text-xs font-extrabold bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 rounded-xl"></div>
+                </div>
+
+                <!-- أزرار التنقل بين أيام الأسبوع السبعة -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5 no-print" id="daysTabsContainer">
+                    <!-- يتم توليد أزرار الأيام 1 إلى 7 برمجياً -->
+                </div>
+
+                <!-- عنوان اليوم المعروض (يظهر في الشاشة والطباعة) -->
+                <div class="flex items-center justify-between bg-navy-50 px-4 py-2.5 rounded-xl border border-navy-100 mb-4">
+                    <span id="currentDayTitle" class="font-black text-navy-800 text-base">اليوم الأول (السبت)</span>
+                    <span class="text-xs font-bold text-tealMed-700">نموذج تقريبي يراجعه الدكتور</span>
+                </div>
+
+                <!-- حاوية الوجبات الخمس لليوم المحدد -->
+                <div class="space-y-3.5" id="dailyMealsList">
+                    <!-- يتم رسم الوجبات (فطور، سناك 1، غداء، سناك 2، عشاء) هنا -->
+                </div>
+            </section>
+
+            <!-- 3. قائمة البدائل الذكية (Food Exchange List) -->
+            <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90 print-card">
+                <div class="border-b border-slate-100 pb-4 mb-5">
+                    <h3 class="text-xl font-black text-navy-800 flex items-center gap-2">
+                        <span>🔄</span> قائمة البدائل الغذائية الذكية (Food Exchange List)
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">يمكنك استبدال أي صنف داخل الوجبة بما يعادله من نفس المجموعة دون التأثير على نزول الوزن</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm" id="exchangeListGrid">
+                    <!-- يتم ملؤها وتصفيتها حسب الاستبعادات -->
+                </div>
+            </section>
+
+            <!-- 4. التوجيهات السريرية المخصصة للدكتور محمد دبو الجبوري -->
+            <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90 print-card">
+                <div class="border-b border-slate-100 pb-4 mb-5">
+                    <h3 class="text-xl font-black text-tealMed-700 flex items-center gap-2">
+                        <span>🩺</span> التوجيهات السريرية وخطة العلاج (د. محمد دبو الجبوري)
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">توصيات طبية مبنية على فحصك السريري وعاداتك اليومية</p>
+                </div>
+
+                <div id="clinicalAdviceList" class="space-y-3">
+                    <!-- يتم توليد النصائح السريرية المخصصة هنا -->
+                </div>
+
+                <!-- مربع التحاليل المقترحة والمتابعة في العيادة -->
+                <div id="suggestedLabsBox" class="mt-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-amber-950">
+                    <!-- يظهر التحاليل المقترحة حسب الحالة -->
+                </div>
+
+                <!-- تذييل التقرير الطبي وختم الطبيب (مهم جداً للطباعة A4) -->
+                <div class="mt-6 pt-5 border-t-2 border-slate-200 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
+                    <div class="text-xs text-slate-600 space-y-1 max-w-lg">
+                        <p class="font-extrabold text-navy-800">ملاحظة العيادة الاستشارية:</p>
+                        <p>يُرجى الالتزام بشرب الماء والمشي اليومي، ومراجعة العيادة بعد 14 يوماً لإجراء فحص مكونات الجسم (InBody) وتحديث السعرات.</p>
+                        <p class="font-bold text-tealMed-700">العنوان: تكريت - شارع زيونة - مجمع زيونة الطبي | للحجز: 07711211211</p>
+                    </div>
+                    <div class="text-center border-2 border-dashed border-slate-300 rounded-2xl px-6 py-4 min-w-[210px] self-end">
+                        <p class="font-black text-navy-800 text-sm">الدكتور محمد دبو الجبوري</p>
+                        <p class="text-[11px] font-bold text-slate-500">أخصائي التغذية العلاجية والسريرية والسمنة</p>
+                        <p class="text-[11px] text-slate-400 mt-4">التوقيع والختم الطبي</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- أزرار ختامية سفلية -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 no-print">
+                <button type="button" onclick="window.print()" class="bg-navy-800 hover:bg-navy-900 text-white font-extrabold py-4 px-5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                    <span>🖨️ طباعة الملف (A4)</span>
+                </button>
+                <button type="button" onclick="sendToClinicWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 px-5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                    <span>💬 إرسال لواتساب العيادة</span>
+                </button>
+                <button type="button" onclick="resetForNewPatient()" class="bg-white hover:bg-slate-100 text-navy-800 border-2 border-slate-300 font-extrabold py-4 px-5 rounded-2xl transition flex items-center justify-center gap-2">
+                    <span>🔄 تقييم مراجع جديد</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- تذييل الموقع -->
+    <footer class="bg-navy-900 text-slate-300 py-6 mt-12 no-print">
+        <div class="max-w-5xl mx-auto px-4 text-center space-y-1">
+            <p class="font-extrabold text-white text-sm sm:text-base">عيادة الدكتور محمد دبو الجبوري - أخصائي التغذية العلاجية والسريرية والسمنة</p>
+            <p class="text-xs text-slate-400">تكريت - شارع زيونة - مجمع زيونة الطبي | أوقات الدوام: 3:00 عصراً – 9:00 مساءً | الحجز: <span dir="ltr">07711211211</span></p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- المنطق البرمجي السريري المتكامل (JavaScript Engine) -->
+    <!-- ===================================================================== -->
+    <script>
+        // حالة التطبيق العامة
+        let formMode = 'wizard'; // 'wizard' أو 'clinic'
+        let currentStep = 1;
+        let selectedDayIndex = 0; // 0 إلى 6
+        let weeklyPlanData = []; // مصفوفة خطة 7 أيام، كل يوم يحتوي 5 وجبات مع مؤشر البديل المختار
+        let mealPools = {}; // بنوك الوجبات المصفاة حسب حالة المريض
+        let globalReportSummary = null;
+
+        const DAY_NAMES = [
+            'اليوم الأول (السبت)',
+            'اليوم الثاني (الأحد)',
+            'اليوم الثالث (الاثنين)',
+            'اليوم الرابع (الثلاثاء)',
+            'اليوم الخامس (الأربعاء)',
+            'اليوم السادس (الخميس)',
+            'اليوم السابع (الجمعة)'
+        ];
+
+        // عرض الإشعارات المخصصة
+        function showToast(text, icon = '⚠️') {
+            const toast = document.getElementById('toastAlert');
+            document.getElementById('toastText').textContent = text;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(hideToast, 4000);
+        }
+
+        function hideToast() {
+            document.getElementById('toastAlert').classList.add('hidden');
+        }
+
+        // التبديل بين وضع المريض (خطوة بخطوة) ووضع العيادة السريع
+        function setFormMode(mode) {
+            formMode = mode;
+            const btnWizard = document.getElementById('btnModeWizard');
+            const btnClinic = document.getElementById('btnModeClinic');
+            const stepperBar = document.getElementById('stepperBar');
+            const navBtns = document.querySelectorAll('.wizard-nav-btn');
+
+            if (mode === 'clinic') {
+                btnClinic.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition bg-navy-800 text-white shadow-sm';
+                btnWizard.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-navy-800';
+                stepperBar.classList.add('hidden');
+                // إظهار الأقسام الثلاثة معاً في شاشة واحدة
+                document.getElementById('stepSection1').classList.remove('hidden');
+                document.getElementById('stepSection2').classList.remove('hidden');
+                document.getElementById('stepSection3').classList.remove('hidden');
+                navBtns.forEach(b => b.classList.add('hidden'));
+            } else {
+                btnWizard.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition bg-white text-navy-800 shadow-sm';
+                btnClinic.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-navy-800';
+                stepperBar.classList.remove('hidden');
+                navBtns.forEach(b => b.classList.remove('hidden'));
+                goToStep(currentStep);
+            }
+        }
+
+        // التنقل بين المراحل في وضع المريض
+        function goToStep(step) {
+            currentStep = step;
+            for (let i = 1; i <= 3; i++) {
+                const sec = document.getElementById(`stepSection${i}`);
+                const tab = document.getElementById(`stepTab${i}`);
+                const num = document.getElementById(`stepNum${i}`);
+
+                if (i === step) {
+                    sec.classList.remove('hidden');
+                    tab.className = 'flex items-center gap-2.5 p-3 sm:p-4 rounded-2xl border-2 border-tealMed-600 bg-white shadow-sm text-right transition';
+                    num.className = 'w-8 h-8 rounded-xl bg-tealMed-600 text-white font-black flex items-center justify-center text-sm shrink-0';
+                } else {
+                    sec.classList.add('hidden');
+                    tab.className = 'flex items-center gap-2.5 p-3 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white/70 text-right transition';
+                    num.className = 'w-8 h-8 rounded-xl bg-slate-200 text-slate-600 font-black flex items-center justify-center text-sm shrink-0';
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // التحقق من المرحلة الأولى قبل الانتقال للثانية
+        function validateAndNextStep(from, to) {
+            const age = parseFloat(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+
+            if (isNaN(age) || age < 18 || age > 110) {
+                showToast('يرجى إدخال العمر الصحيح (البرنامج للبالغين 18 سنة فأكثر)');
+                document.getElementById('age').focus();
+                return;
+            }
+            if (isNaN(weight) || weight < 15 || weight > 300) {
+                showToast('يرجى إدخال الوزن الصحيح بالكيلوغرام');
+                document.getElementById('weight').focus();
+                return;
+            }
+            if (isNaN(height) || height < 70 || height > 240) {
+                showToast('يرجى إدخال الطول الصحيح بالسنتيمتر');
+                document.getElementById('height').focus();
+                return;
+            }
+            goToStep(to);
+        }
+
+        // إظهار/إخفاء حقول InBody المتقدمة
+        function toggleInBody() {
+            const box = document.getElementById('inbodyFields');
+            const icon = document.getElementById('inbodyToggleIcon');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                box.classList.add('grid');
+                icon.textContent = '− إخفاء الحقول';
+            } else {
+                box.classList.add('hidden');
+                box.classList.remove('grid');
+                icon.textContent = '+ إظهار الحقول';
+            }
+        }
+
+        // التحكم في مربعات اختيار الأمراض
+        function handleHealthyToggle(el) {
+            if (el.checked) {
+                document.querySelectorAll('.cond-item').forEach(c => c.checked = false);
+            }
+        }
+        function handleCondItem() {
+            const any = Array.from(document.querySelectorAll('.cond-item')).some(c => c.checked);
+            document.getElementById('condHealthy').checked = !any;
+        }
+
+        // التحكم في مربعات استبعاد الطعام
+        function handleExclNone(el) {
+            if (el.checked) {
+                document.querySelectorAll('.excl-item').forEach(c => c.checked = false);
+            }
+        }
+        function handleExclItem() {
+            const any = Array.from(document.querySelectorAll('.excl-item')).some(c => c.checked);
+            document.getElementById('exclNone').checked = !any;
+        }
+
+        // =================================================================
+        // المحرك الرئيسي لإصدار التقرير السريري والبرنامج الغذائي
+        // =================================================================
+        function generateClinicalReport() {
+            try {
+                // 1. جمع البيانات الأساسية
+                const patientName = document.getElementById('patientName').value.trim() || 'المراجع الكريم';
+                const patientPhone = document.getElementById('patientPhone').value.trim();
+                const gender = document.querySelector('input[name="gender"]:checked').value;
+                const age = parseFloat(document.getElementById('age').value);
+                const weight = parseFloat(document.getElementById('weight').value);
+                const height = parseFloat(document.getElementById('height').value);
+                const activity = parseFloat(document.getElementById('activity').value);
+                const goal = document.querySelector('input[name="goal"]:checked').value;
+
+                if (isNaN(age) || age < 18 || isNaN(weight) || weight < 15 || isNaN(height) || height < 70) {
+                    showToast('يرجى التأكد من إدخال العمر والوزن والطول بشكل صحيح');
+                    if (formMode === 'wizard') goToStep(1);
+                    return;
+                }
+
+                // القياسات المتقدمة
+                const waist = parseFloat(document.getElementById('waist').value);
+                const bodyFat = parseFloat(document.getElementById('bodyFat').value);
+                const muscleMass = parseFloat(document.getElementById('muscleMass').value);
+
+                // الحالات الصحية
+                const conditions = Array.from(document.querySelectorAll('.cond-item:checked')).map(c => c.value);
+                const medsAndLabs = document.getElementById('medsAndLabs').value.trim();
+
+                // نمط الحياة
+                const qMeals = document.querySelector('input[name="q_meals"]:checked').value;
+                const qWater = document.querySelector('input[name="q_water"]:checked').value;
+                const qSleep = document.querySelector('input[name="q_sleep"]:checked').value;
+                const qCravings = document.querySelector('input[name="q_cravings"]:checked').value;
+                const qDrinks = document.querySelector('input[name="q_drinks"]:checked').value;
+
+                // تفضيلات الطعام والاستبعاد
+                const excluded = Array.from(document.querySelectorAll('.excl-item:checked')).map(c => c.value);
+                const customExcluded = document.getElementById('customExcluded').value.trim();
+                const dietStyle = document.querySelector('input[name="dietStyle"]:checked').value;
+
+                const underweight = weight / Math.pow(height / 100, 2) < 18.5;
+                if (conditions.includes('pregnancy') || conditions.includes('kidney') || (underweight && (goal === 'lose' || goal === 'sculpt'))) {
+                    showToast('حالتك تحتاج تقييماً مباشراً من الدكتور، يرجى حجز موعد');
+                    return;
+                }
+                if (dietStyle === 'if168' && conditions.includes('diabetes')) {
+                    showToast('الصيام المتقطع مع السكري يحتاج موافقة الدكتور، اختر نمطاً آخر');
+                    return;
+                }
+
+                // 2. الحسابات الطبية والحيوية
+                const heightM = height / 100;
+                const bmi = weight / (heightM * heightM);
+                const bmiFixed = bmi.toFixed(1);
+
+                const minIdeal = Math.round(18.5 * heightM * heightM);
+                const maxIdeal = Math.round(24.9 * heightM * heightM);
+                const midIdeal = Math.round((minIdeal + maxIdeal) / 2);
+
+                let bmiStatus = '';
+                let bmiBadgeStyle = '';
+                let pointerPercent = 50;
+
+                if (bmi < 18.5) {
+                    bmiStatus = 'نقص في الوزن';
+                    bmiBadgeStyle = 'bg-sky-100 text-sky-800';
+                    pointerPercent = 12;
+                } else if (bmi < 25) {
+                    bmiStatus = 'وزن مثالي وصحي';
+                    bmiBadgeStyle = 'bg-emerald-100 text-emerald-800';
+                    pointerPercent = 37;
+                } else if (bmi < 30) {
+                    bmiStatus = 'زيادة في الوزن';
+                    bmiBadgeStyle = 'bg-amber-100 text-amber-800';
+                    pointerPercent = 62;
+                } else if (bmi < 35) {
+                    bmiStatus = 'سمنة درجة أولى';
+                    bmiBadgeStyle = 'bg-orange-100 text-orange-800';
+                    pointerPercent = 80;
+                } else {
+                    bmiStatus = 'سمنة مفرطة';
+                    bmiBadgeStyle = 'bg-red-100 text-red-800';
+                    pointerPercent = 92;
+                }
+
+                // معادلة Mifflin-St Jeor لحساب الحرق الأساسي BMR
+                let bmr = (10 * weight) + (6.25 * height) - (5 * age) + (gender === 'male' ? 5 : -161);
+                bmr = Math.round(bmr);
+                const tdee = Math.round(bmr * activity);
+
+                // تحديد السعرات العلاجية ونسب الماكروز
+                let targetCal = tdee;
+                let protPct = 25, carbPct = 45, fatPct = 30;
+                let goalPlanText = '';
+
+                const hasInsulinOrDiabetes = conditions.includes('insulin_res') || conditions.includes('diabetes') || conditions.includes('pcos') || goal === 'insulin';
+                const isPregnant = conditions.includes('pregnancy');
+
+                if (isPregnant) {
+                    // للحامل والمرضع لا نطبق عجزاً قاسياً أبداً
+                    targetCal = Math.max(1800, tdee + 250);
+                    protPct = 25; carbPct = 45; fatPct = 30;
+                    goalPlanText = 'تغذية متوازنة وآمنة لدعم صحة الأم والجنين دون حرمان.';
+                } else if (goal === 'lose' || goal === 'sculpt') {
+                    const deficit = goal === 'sculpt' ? 450 : 550;
+                    const minFloor = gender === 'male' ? 1450 : 1200;
+                    targetCal = Math.max(minFloor, tdee - deficit);
+                    protPct = 30; carbPct = 40; fatPct = 30;
+                    if (weight > maxIdeal) {
+                        const diffKg = (weight - maxIdeal).toFixed(1);
+                        const weeks = Math.ceil(diffKg / 0.75);
+                        goalPlanText = `إنقاص آمن بمعدل (0.5 - 1 كغم/أسبوع). للوصول لحدود المثالي (${maxIdeal} كغم) تحتاج تقريباً ${weeks} أسبوعاً.`;
+                    } else {
+                        goalPlanText = 'نحت القوام وخفض نسبة الدهون مع الحفاظ على الكتلة العضلية.';
+                    }
+                } else if (goal === 'gain') {
+                    targetCal = tdee + 450;
+                    protPct = 25; carbPct = 50; fatPct = 25;
+                    const target = weight < minIdeal ? minIdeal : Math.round(weight + 2);
+                    const diffKg = (target - weight).toFixed(1);
+                    const weeks = Math.ceil(diffKg / 0.5);
+                    goalPlanText = `زيادة صحية بمعدل 0.5 كغم أسبوعياً للوصول إلى ${target} كغم خلال ~${weeks} أسبوعاً.`;
+                } else if (goal === 'insulin') {
+                    const minFloor = gender === 'male' ? 1450 : 1200;
+                    targetCal = bmi >= 25 ? Math.max(minFloor, tdee - 450) : tdee;
+                    protPct = 30; carbPct = 35; fatPct = 35;
+                    goalPlanText = 'ضبط مستوى الإنسولين وسكر الدم وتقليل محيط الخصر تدريجياً.';
+                } else {
+                    targetCal = tdee;
+                    protPct = 25; carbPct = 45; fatPct = 30;
+                    goalPlanText = 'تثبيت الوزن الحالي وتحسين المؤشرات الحيوية ونشاط الجسم.';
+                }
+
+                // تعديل الماكروز إذا اختار Low-Carb أو لديه مقاومة إنسولين/سكري
+                if (dietStyle === 'lowcarb' || hasInsulinOrDiabetes) {
+                    protPct = 32;
+                    carbPct = 30;
+                    fatPct = 38;
+                }
+
+                const protGrams = Math.round((targetCal * (protPct / 100)) / 4);
+                const carbGrams = Math.round((targetCal * (carbPct / 100)) / 4);
+                const fatGrams = Math.round((targetCal * (fatPct / 100)) / 9);
+
+                // احتياج الماء
+                const waterLiters = Math.max(2.0, (weight * 33) / 1000).toFixed(1);
+                const waterCups = Math.round((waterLiters * 1000) / 250);
+
+                // 3. تعبئة بطاقة المؤشرات الحيوية
+                document.getElementById('repPatientName').textContent = patientName;
+                const genderText = gender === 'male' ? 'ذكر' : 'أنثى';
+                document.getElementById('repMetaLine1').textContent = `${genderText} | العمر: ${age} سنة | الوزن: ${weight} كغم | الطول: ${height} سم`;
+                
+                const condLabelsMap = {
+                    insulin_res: 'مقاومة إنسولين',
+                    diabetes: 'سكري النوع الثاني',
+                    bp: 'ارتفاع ضغط الدم',
+                    cholesterol: 'ارتفاع الدهون',
+                    thyroid: 'خمول الغدة الدرقية',
+                    pcos: 'تكيس المبايض',
+                    ibs: 'القولون العصبي',
+                    gerd: 'ارتجاع المريء/قرحة',
+                    gout: 'النقرس',
+                    pregnancy: 'حمل/رضاعة'
+                };
+                const activeCondNames = conditions.map(c => condLabelsMap[c]).filter(Boolean);
+                document.getElementById('repMetaLine2').textContent = activeCondNames.length > 0
+                    ? `التشخيص المرافق: ${activeCondNames.join('، ')}`
+                    : 'الحالة الصحية: سليم عام';
+
+                const styleLabelsMap = {
+                    iraqi_home: 'نمط: أكل بيتي وعراقي صحي',
+                    budget: 'نمط: اقتصادي وبسيط',
+                    lowcarb: 'نمط: قليل الكربوهيدرات (Low-Carb)',
+                    if168: 'نمط: صيام متقطع (16/8)'
+                };
+
+                document.getElementById('repTargetCal').textContent = targetCal;
+                document.getElementById('repDietStyleLabel').textContent = styleLabelsMap[dietStyle];
+
+                document.getElementById('repBMI').textContent = bmiFixed;
+                const badgeEl = document.getElementById('repBMIBadge');
+                badgeEl.textContent = bmiStatus;
+                badgeEl.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg ${bmiBadgeStyle}`;
+                document.getElementById('bmiPointer').style.right = `${pointerPercent}%`;
+
+                document.getElementById('repIdealRange').textContent = `${minIdeal} – ${maxIdeal} كغم`;
+                document.getElementById('repGoalPlan').textContent = goalPlanText;
+
+                document.getElementById('repBMR').textContent = `${bmr} سعرة`;
+                document.getElementById('repTDEE').textContent = `${tdee} سعرة`;
+                document.getElementById('repWater').textContent = `${waterLiters} لتر (${waterCups} كوب)`;
+
+                // عرض InBody إذا أدخلها المستخدم
+                const inbodyBox = document.getElementById('repInBodyBox');
+                let inbodyParts = [];
+                if (!isNaN(waist)) inbodyParts.push(`📏 محيط الخصر: <span class="text-tealMed-700 font-black">${waist} سم</span>`);
+                if (!isNaN(bodyFat)) inbodyParts.push(`📉 نسبة الدهون: <span class="text-amber-700 font-black">${bodyFat}%</span>`);
+                if (!isNaN(muscleMass)) inbodyParts.push(`💪 كتلة العضلات: <span class="text-navy-800 font-black">${muscleMass} كغم</span>`);
+                if (inbodyParts.length > 0) {
+                    inbodyBox.innerHTML = inbodyParts.join('<span class="text-slate-300">|</span>');
+                    inbodyBox.classList.remove('hidden');
+                } else {
+                    inbodyBox.classList.add('hidden');
+                }
+
+                // الماكروز
+                document.getElementById('repMacroRatios').textContent = `النسب العلاجية: ${protPct}% بروتين • ${carbPct}% كارب • ${fatPct}% دهون`;
+                document.getElementById('repProtPct').textContent = protPct;
+                document.getElementById('repCarbPct').textContent = carbPct;
+                document.getElementById('repFatPct').textContent = fatPct;
+
+                document.getElementById('repProtGrams').textContent = `${protGrams} غرام`;
+                document.getElementById('repCarbGrams').textContent = `${carbGrams} غرام`;
+                document.getElementById('repFatGrams').textContent = `${fatGrams} غرام`;
+
+                // 4. بناء بنوك الوجبات المصفاة وتوليد خطة 7 أيام
+                buildFilteredMealPools(targetCal, dietStyle, conditions, excluded);
+                initSevenDayPlan();
+                renderDaysTabs();
+                renderSelectedDayMeals();
+
+                // 5. بناء قائمة البدائل الذكية المصفاة
+                renderExchangeList(excluded, conditions);
+
+                // 6. بناء التوجيهات السريرية والتحاليل المقترحة
+                const advicePlainList = buildClinicalAdvice({
+                    bmi, goal, conditions, medsAndLabs, qMeals, qWater, qSleep, qCravings, qDrinks, dietStyle, waterLiters, waist, gender
+                });
+
+                // تاريخ الطباعة
+                const nowDate = new Date().toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
+                document.getElementById('printHeaderDate').textContent = `تاريخ الإصدار: ${nowDate}`;
+
+                // حفظ الملخص للمشاركة والنسخ
+                globalReportSummary = {
+                    patientName,
+                    patientPhone,
+                    genderText,
+                    age,
+                    weight,
+                    height,
+                    bmiFixed,
+                    bmiStatus,
+                    targetCal,
+                    protGrams,
+                    carbGrams,
+                    fatGrams,
+                    waterLiters,
+                    activeCondNames,
+                    customExcluded,
+                    excludedNames: Array.from(document.querySelectorAll('.excl-item:checked')).map(c => c.parentElement.textContent.trim()),
+                    medsAndLabs,
+                    styleLabel: styleLabelsMap[dietStyle],
+                    advicePlainList
+                };
+
+                // إخفاء النموذج وإظهار التقرير السريري
+                document.getElementById('clinicalForm').classList.add('hidden');
+                document.getElementById('stepperBar').classList.add('hidden');
+                document.getElementById('modeControlBar').classList.add('hidden');
+                document.getElementById('clinicalReportView').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            } catch (error) {
+                console.error(error);
+                showToast('حدث خطأ أثناء معالجة البيانات، يرجى المراجعة');
+            }
+        }
+
+        // الأطعمة التي يكتبها المراجع بنفسه
+        function hitsCustom(text) {
+            const syn = { 'مكسرات': ['مكسرات', 'لوز', 'جوز', 'فستق'], 'طماطة': ['طماطم'], 'طماطه': ['طماطم'] };
+            return document.getElementById('customExcluded').value.split(/[،,\n]+|\s+و\s*(?=ال)/)
+                .map(t => t.trim().replace(/^ال/, '')).filter(Boolean)
+                .some(t => t === 'بيض' ? /(^|[^أا])بيض/.test(text) : (syn[t] || [t]).some(w => text.includes(w)));
+        }
+
+        // =================================================================
+        // بناء بنوك الوجبات الذكية وتصفيتها حسب الأمراض والاستبعادات
+        // =================================================================
+        function buildFilteredMealPools(calories, dietStyle, conditions, excluded) {
+            // تحديد حجم الحصص بناءً على السعرات
+            const isLowCal = calories < 1500;
+            const isHighCal = calories > 2100;
+            const isLowCarb = dietStyle === 'lowcarb' || conditions.includes('insulin_res') || conditions.includes('diabetes') || conditions.includes('pcos');
+
+            const breadPortion = isLowCarb
+                ? (isLowCal ? 'ربع رغيف خبز شعير (أو بدون خبز)' : 'نصف رغيف خبز شعير / أسمر')
+                : (isLowCal ? 'نصف رغيف خبز أسمر / صمونة واحدة' : (isHighCal ? 'رغيف خبز أسمر كامل' : 'رغيف خبز أسمر صغير'));
+
+            const ricePortion = isLowCarb
+                ? (isLowCal ? '4 ملاعق تمن (أرز) بزل' : '6 ملاعق تمن (أرز) بزل')
+                : (isLowCal ? '6 ملاعق تمن (أرز) بزل' : (isHighCal ? '12 ملعقة تمن' : '8 ملاعق تمن'));
+
+            const meatGrams = isLowCal ? '130 غم' : (isHighCal ? '200 غم' : '160 غم');
+
+            // قاعدة بيانات شاملة للوجبات مع وسوم التصفية (tags)
+            const allMeals = {
+                breakfast: [
+                    {
+                        text: `2 بيضة مسلوقة + ${breadPortion} + خيار وطماطم وجرجير + 5 حبات زيتون + شاي بدون سكر`,
+                        tags: ['eggs', 'gluten', 'nightshades']
+                    },
+                    {
+                        text: `أومليت (2 بيضة مع فطر وبقدونس بملعقة صغيرة زيت زيتون) + ${breadPortion} + شاي أعشاب`,
+                        tags: ['eggs', 'gluten']
+                    },
+                    {
+                        text: `قطعة جبن أبيض قليل الدسم والملح (60 غم) + ${breadPortion} + خيار ونعناع + 3 حبات جوز`,
+                        tags: ['dairy', 'gluten', 'nuts']
+                    },
+                    {
+                        text: `4 ملاعق لبنة قليلة الدسم مع رشة زعتر وزيت زيتون + ${breadPortion} + خضار ورقية`,
+                        tags: ['dairy', 'gluten']
+                    },
+                    {
+                        text: `5 ملاعق حمص مسلوق أو باقلاء مدمسة بالليمون والكمون + ${breadPortion} + جرجير وخيار`,
+                        tags: ['legumes', 'gluten', 'ibs']
+                    },
+                    {
+                        text: `4 ملاعق شوفان مطبوخ بالماء أو حليب خالي الدسم + رشة دارسين + نصف تفاحة + 5 حبات لوز`,
+                        tags: ['dairy', 'nuts', 'gluten', 'lowcarb_avoid']
+                    },
+                    {
+                        text: `100 غم صدر دجاج مشوي شرائح + حمص بطحينة (ملعقتان) + سلطة خيار وخس + شاي أخضر`,
+                        tags: ['chicken', 'legumes']
+                    },
+                    {
+                        text: `علبة تونة مصفاة من الزيت (100 غم) مع ليمون وبقدونس + ${breadPortion} + خيار وجرجير`,
+                        tags: ['fish', 'gluten']
+                    }
+                ],
+                snack1: [
+                    {
+                        text: `حبة تفاح أخضر أو كمثرى + 7 حبات لوز نيء غير مملح`,
+                        tags: ['nuts']
+                    },
+                    {
+                        text: `كوب زبادي (روبة) قليل الدسم + ملعقة بذور الشيا أو الكتان`,
+                        tags: ['dairy']
+                    },
+                    {
+                        text: `برتقالة متوسطة أو كيوي عدد 2 + كوب شاي أخضر بالليمون`,
+                        tags: ['gerd']
+                    },
+                    {
+                        text: `3 حبات تمر + 3 حبات جوز (عين الجمل) + قهوة عربية أو أمريكانو بدون سكر`,
+                        tags: ['nuts', 'diabetes_avoid']
+                    },
+                    {
+                        text: `خيار وجزر مقطع شرائح مع ملعقتين حمص بطحينة بيتي`,
+                        tags: ['legumes']
+                    }
+                ],
+                lunch: [
+                    {
+                        text: `${meatGrams} صدر دجاج مشوي بالفرن بالبهارات والليمون + ${ricePortion} + طبق سلطة خضراء كبير`,
+                        tags: ['chicken']
+                    },
+                    {
+                        text: `${meatGrams} سمك مسكوف أو مشوي بالفرن + ${ricePortion} + سلطة جرجير وبصل وليمون`,
+                        tags: ['fish', 'gout_limit']
+                    },
+                    {
+                        text: `${meatGrams} لحم عجل أو غنم هبر مشوي (تكة أو كباب بيتي مشوي) + ${ricePortion} + تبولة أو سلطة خضراء`,
+                        tags: ['redmeat', 'gout_limit', 'gluten', 'nightshades']
+                    },
+                    {
+                        text: `مرق فاصوليا خضراء أو كوسا (شجر) مطبوخة بملعقة زيت زيتون مع ${meatGrams} دجاج + ${ricePortion}`,
+                        tags: ['chicken']
+                    },
+                    {
+                        text: `مرق بامية صحية مع ${meatGrams} لحم هبر بدون دهن + ${ricePortion} + كوب لبن (شنينة) قليل الدسم`,
+                        tags: ['redmeat', 'dairy', 'nightshades']
+                    },
+                    {
+                        text: `طبق مجدرة (عدس مع برغل أو أرز بني 8 ملاعق) + سلطة خيار باللبن (جاجيك)`,
+                        tags: ['legumes', 'dairy', 'ibs', 'gluten']
+                    },
+                    {
+                        text: `كفتة دجاج مشوية بالفرن مع خضار (كوسا، فلفل، بصل) + ${ricePortion} + سلطة خضراء`,
+                        tags: ['chicken', 'nightshades']
+                    },
+                    {
+                        text: `مرق سبزي أو سبانغ صحي مع ${meatGrams} صدر دجاج + ${ricePortion} + فجل وجرجير`,
+                        tags: ['chicken']
+                    }
+                ],
+                snack2: [
+                    {
+                        text: `كوب شاي دارسين (قرفة) أو زنجبيل بدون سكر + حفنة فراولة أو رمان (نصف كوب)`,
+                        tags: []
+                    },
+                    {
+                        text: `مكعب شوكولاتة داكنة (70% كاكاو فأكثر - 20 غم) + قهوة سادة بدون سكر`,
+                        tags: ['gerd']
+                    },
+                    {
+                        text: `كوب لبن (شنينة) قليل الدسم بالنعناع المجفف + 5 حبات فستق حلبي نيء`,
+                        tags: ['dairy', 'nuts']
+                    },
+                    {
+                        text: `نصف كوب حمص مسلوق متبل بالكمون والليمون`,
+                        tags: ['legumes', 'ibs']
+                    },
+                    {
+                        text: `حبة خيار + قطعة جبن قريش أو أبيض قليل الدسم (40 غم) + شاي أعشاب`,
+                        tags: ['dairy']
+                    }
+                ],
+                dinner: [
+                    {
+                        text: `علبة تونة مصفاة من الزيت مع ليمون وخس وخيار (يفضل بدون خبز أو ربع رغيف أسمر)`,
+                        tags: ['fish', 'gluten']
+                    },
+                    {
+                        text: `2 بيضة مسلوقة + طبق سلطة خضراء كبير بملعقة زيت زيتون + كوب شاي بابونج`,
+                        tags: ['eggs']
+                    },
+                    {
+                        text: `طبق شوربة عدس خفيفة بدون دهن (كوب كبير) + سلطة خضراء`,
+                        tags: ['legumes', 'ibs']
+                    },
+                    {
+                        text: `120 غم صدر دجاج مشوي أو مسلوق مقطع فوق سلطة سيزر صحية (خس، خيار، ليمون، زيت زيتون)`,
+                        tags: ['chicken']
+                    },
+                    {
+                        text: `علبة زبادي (روبة) مع خيار ونعناع + 2 شريحة توست أسمر أو شوفان`,
+                        tags: ['dairy', 'gluten']
+                    },
+                    {
+                        text: `طبق شوربة خضار مشكلة (كوسا، جزر، بروكلي، كرفس) + 100 غم لحم مفروم هبر مشوي`,
+                        tags: ['redmeat']
+                    }
+                ]
+            };
+
+            // دالة فحص صلاحية الوجبة للمريض
+            function isMealAllowed(meal) {
+                if (hitsCustom(meal.text)) return false;
+                // فحص الأطعمة المستبعدة صراحةً
+                for (const ex of excluded) {
+                    if (meal.tags.includes(ex)) return false;
+                }
+                // فحص التوافق مع الأمراض
+                if ((conditions.includes('diabetes') || conditions.includes('insulin_res') || conditions.includes('pcos')) && meal.tags.includes('diabetes_avoid')) {
+                    return false;
+                }
+                if (isLowCarb && meal.tags.includes('lowcarb_avoid')) {
+                    return false;
+                }
+                if (conditions.includes('ibs') && meal.tags.includes('ibs')) {
+                    return false;
+                }
+                if (conditions.includes('gerd') && meal.tags.includes('gerd')) {
+                    return false;
+                }
+                if (conditions.includes('gout') && meal.tags.includes('gout_limit')) {
+                    return false;
+                }
+                return true;
+            }
+
+            // تصفية كل قائمة مع وجود خيار احتياطي آمن دائماً
+            mealPools = {};
+            for (const slot of ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner']) {
+                let filtered = allMeals[slot].filter(isMealAllowed);
+                if (filtered.length === 0) {
+                    // خيار احتياطي آمن 100% في حال استبعد المريض أغلب الأصناف
+                    if (slot === 'breakfast') filtered = [{ text: `خضار طازجة متنوعة + زيتون + بطاطا مسلوقة صغيرة + شاي أعشاب`, tags: [] }];
+                    if (slot === 'snack1') filtered = [{ text: `حبة فاكهة موسمية طازجة + كوب ماء أو شاي أخضر`, tags: [] }];
+                    if (slot === 'lunch') filtered = [{ text: `طبق خضار سوتيه مطبوخ بزيت الزيتون + ${ricePortion} + سلطة خضراء كبيرة`, tags: [] }];
+                    if (slot === 'snack2') filtered = [{ text: `كوب شاي أعشاب (بابونج أو نعناع) + حبة فاكهة`, tags: [] }];
+                    if (slot === 'dinner') filtered = [{ text: `طبق شوربة خضار خفيفة + سلطة خضراء بزيت الزيتون`, tags: [] }];
+                }
+                if (filtered.some(m => hitsCustom(m.text))) filtered = [{ text: 'تُحدَّد هذه الوجبة مع الدكتور بسبب كثرة الأطعمة المستبعدة', tags: [] }];
+                mealPools[slot] = filtered;
+            }
+
+            // إظهار شارة الاستبعادات
+            const exclMap = {
+                eggs: 'البيض', dairy: 'الألبان', fish: 'السمك', redmeat: 'اللحوم الحمراء',
+                chicken: 'الدجاج', legumes: 'البقوليات', nuts: 'المكسرات', gluten: 'الغلوتين', nightshades: 'الباذنجان/الطماطم'
+            };
+            let exclNames = excluded.map(e => exclMap[e]).filter(Boolean);
+            const customEx = document.getElementById('customExcluded').value.trim();
+            if (customEx) exclNames.push(customEx);
+
+            const pill = document.getElementById('repExcludedPill');
+            if (exclNames.length > 0) {
+                pill.textContent = `🚫 مستبعد تلقائياً: ${exclNames.join('، ')}`;
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
+        }
+
+        // تهيئة خطة 7 أيام مختلفة ومتنوعة
+        function initSevenDayPlan() {
+            weeklyPlanData = [];
+            for (let day = 0; day < 7; day++) {
+                weeklyPlanData.push({
+                    breakfast: day % mealPools.breakfast.length,
+                    snack1: day % mealPools.snack1.length,
+                    lunch: day % mealPools.lunch.length,
+                    snack2: day % mealPools.snack2.length,
+                    dinner: day % mealPools.dinner.length
+                });
+            }
+            selectedDayIndex = 0;
+        }
+
+        // رسم أزرار أيام الأسبوع السبعة
+        function renderDaysTabs() {
+            const container = document.getElementById('daysTabsContainer');
+            container.innerHTML = DAY_NAMES.map((name, idx) => {
+                const isActive = idx === selectedDayIndex;
+                const shortName = name.split(' ')[0] + ' ' + name.split(' ')[1];
+                return `
+                    <button type="button" onclick="selectDay(${idx})"
+                        class="px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm whitespace-nowrap transition border-2 ${
+                            isActive
+                            ? 'bg-tealMed-600 text-white border-tealMed-600 shadow-sm'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }">
+                        ${shortName}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectDay(idx) {
+            selectedDayIndex = idx;
+            renderDaysTabs();
+            renderSelectedDayMeals();
+        }
+
+        // تبديل وجبة معينة ببديل مساوٍ بالسعرات
+        function swapSingleMeal(slot) {
+            const poolLen = mealPools[slot].length;
+            if (poolLen <= 1) {
+                showToast('هذا هو الخيار الأنسب المتاح حسب قيودك الغذائية الحالية', 'ℹ️');
+                return;
+            }
+            weeklyPlanData[selectedDayIndex][slot] = (weeklyPlanData[selectedDayIndex][slot] + 1) % poolLen;
+            renderSelectedDayMeals();
+            showToast('تم تبديل الوجبة ببديل آخر', '🔄');
+        }
+
+        // عرض الوجبات الخمس لليوم المختار
+        function renderSelectedDayMeals() {
+            document.getElementById('currentDayTitle').textContent = DAY_NAMES[selectedDayIndex];
+            const dayData = weeklyPlanData[selectedDayIndex];
+            const dietStyle = document.querySelector('input[name="dietStyle"]:checked').value;
+            const isIF = dietStyle === 'if168';
+
+            const slotsMeta = [
+                {
+                    key: 'breakfast',
+                    title: isIF ? '☀️ الوجبة الأولى (كسر الصيام)' : '☀️ وجبة الإفطار (الريوك)',
+                    time: isIF ? '12:00 ظهراً' : '7:30 – 9:30 صباحاً',
+                    badgeColor: 'bg-amber-100 text-amber-800'
+                },
+                {
+                    key: 'snack1',
+                    title: '🍏 سناك الصباح / الظهيرة',
+                    time: isIF ? '3:00 عصراً' : '11:30 ظهراً',
+                    badgeColor: 'bg-emerald-100 text-emerald-800'
+                },
+                {
+                    key: 'lunch',
+                    title: '🍲 وجبة الغداء الرئيسية',
+                    time: isIF ? '5:00 عصراً' : '2:00 – 3:30 ظهراً',
+                    badgeColor: 'bg-navy-100 text-navy-800'
+                },
+                {
+                    key: 'snack2',
+                    title: '🍵 سناك العصر',
+                    time: isIF ? '6:30 مساءً' : '5:30 مساءً',
+                    badgeColor: 'bg-tealMed-100 text-tealMed-800'
+                },
+                {
+                    key: 'dinner',
+                    title: isIF ? '🌙 الوجبة الأخيرة (بداية الصيام)' : '🌙 وجبة العشاء الخفيفة',
+                    time: isIF ? '8:00 مساءً (ثم صيام 16 ساعة)' : '7:30 – 8:30 مساءً',
+                    badgeColor: 'bg-indigo-100 text-indigo-800'
+                }
+            ];
+
+            const listContainer = document.getElementById('dailyMealsList');
+            listContainer.innerHTML = slotsMeta.map(slot => {
+                const mealObj = mealPools[slot.key][dayData[slot.key]];
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-black text-navy-800 text-sm sm:text-base">${slot.title}</span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg ${slot.badgeColor}">${slot.time}</span>
+                            </div>
+                            <p class="text-slate-700 text-sm font-semibold leading-relaxed">${mealObj.text}</p>
+                        </div>
+                        <button type="button" onclick="swapSingleMeal('${slot.key}')"
+                            class="no-print shrink-0 self-start sm:self-center flex items-center gap-1.5 bg-white hover:bg-tealMed-50 text-tealMed-700 border border-tealMed-300 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95">
+                            <span>🔄 تبديل الوجبة</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =================================================================
+        // بناء قائمة البدائل الغذائية الذكية (Food Exchange List)
+        // =================================================================
+        function renderExchangeList(excluded, conditions) {
+            let proteins = ['100 غم صدر دجاج مشوي', '100 غم سمك مشوي', '100 غم لحم هبر بدون شحم', '2 بيضة مسلوقة', 'علبة تونة مصفاة بالماء', '60 غم جبن أبيض قليل الدسم'];
+            if (excluded.includes('chicken')) proteins = proteins.filter(p => !p.includes('دجاج'));
+            if (excluded.includes('fish')) proteins = proteins.filter(p => !p.includes('سمك') && !p.includes('تونة'));
+            if (excluded.includes('redmeat') || conditions.includes('gout')) proteins = proteins.filter(p => !p.includes('لحم'));
+            if (excluded.includes('eggs')) proteins = proteins.filter(p => !p.includes('بيض'));
+            if (excluded.includes('dairy')) proteins = proteins.filter(p => !p.includes('جبن'));
+            if (!excluded.includes('legumes') && !conditions.includes('ibs')) proteins.push('نصف كوب عدس أو حمص مسلوق');
+
+            let carbs = ['4 ملاعق تمن (أرز) بزل', 'نصف رغيف خبز شعير أو أسمر', '2 شريحة توست أسمر', 'حبة بطاطا صغيرة مسلوقة', '4 ملاعق شوفان', 'نصف كوب برغل أو فريك'];
+            if (excluded.includes('gluten')) {
+                carbs = ['4 ملاعق تمن (أرز) بزل', 'حبة بطاطا صغيرة مسلوقة', '4 ملاعق شوفان خالي الغلوتين', 'نصف كوب ذرة مسلوقة'];
+            }
+
+            let fats = ['ملعقة صغيرة زيت زيتون بكر', '7 حبات لوز أو جوز نيء', '5 حبات زيتون', 'ربع حبة أفوكادو', 'ملعقة صغيرة راشي (طحينة)'];
+            if (excluded.includes('nuts')) fats = fats.filter(f => !f.includes('لوز'));
+
+            const freeVeggies = ['الخيار، الخس، الجرجير، الكرفس، النعناع، البقدونس، اللهانة، البروكلي، الكوسا (الشجر)، الشاي الأخضر والقهوة بدون سكر'];
+
+            const cards = [
+                { title: '🥩 حصة البروتين الواحدة (تعادل):', items: proteins, color: 'border-navy-200 bg-navy-50/40' },
+                { title: '🌾 حصة النشويات الواحدة (تعادل):', items: carbs, color: 'border-tealMed-200 bg-tealMed-50/40' },
+                { title: '🫒 حصة الدهون الصحية الواحدة:', items: fats, color: 'border-amber-200 bg-amber-50/40' },
+                { title: '🥗 المسموحات المفتوحة (خضار وألياف):', items: freeVeggies, color: 'border-emerald-200 bg-emerald-50/40' }
+            ];
+
+            document.getElementById('exchangeListGrid').innerHTML = cards.map(c => `
+                <div class="p-4 rounded-2xl border ${c.color}">
+                    <h4 class="font-black text-navy-800 mb-2">${c.title}</h4>
+                    <p class="text-slate-700 font-semibold leading-relaxed">${c.items.filter(x => !hitsCustom(x)).join(' • ')}</p>
+                </div>
+            `).join('');
+        }
+
+        // =================================================================
+        // محرك التوجيهات السريرية الذكية (توصيات د. محمد دبو الجبوري)
+        // =================================================================
+        function buildClinicalAdvice(d) {
+            let advice = [];
+            let labs = ['فحص فيتامين D3', 'صورة الدم الكاملة (CBC)', 'فحص وظائف الغدة الدرقية (TSH)'];
+
+            // 1. مقاومة الإنسولين والسكري وتكيس المبايض
+            if (d.conditions.includes('insulin_res') || d.conditions.includes('diabetes') || d.conditions.includes('pcos') || d.goal === 'insulin') {
+                advice.push('🩺 <strong>قاعدة ترتيب الأكل لخفض الإنسولين:</strong> ابدأ وجبتك بالسلطة الخضراء أولاً، ثم البروتين، واجعل النشويات (الخبز أو التمن) في آخر الوجبة؛ هذا الترتيب يقلل ارتفاع السكر والإنسولين بعد الأكل بنسبة تصل إلى 40%.');
+                labs.push('السكر التراكمي (HbA1c)', 'فحص الإنسولين الصائم (HOMA-IR)');
+            }
+
+            // 2. ارتفاع الضغط والدهون
+            if (d.conditions.includes('bp') || d.conditions.includes('cholesterol')) {
+                advice.push('❤️ <strong>حماية القلب والشرايين:</strong> استبدل الملح بالليمون والبهارات الطبيعية، وتجنب المخللات (الطرشي) والأجبان المالحة، واعتمد على زيت الزيتون والأسماك المشوية لخفض الكوليسترول الضار.');
+                labs.push('تحليل الدهون الكامل (Lipid Profile)');
+            }
+
+            // 3. الغدة الدرقية
+            if (d.conditions.includes('thyroid')) {
+                advice.push('🦋 <strong>تنظيم الغدة الدرقية:</strong> تناول حبة علاج الغدة صباحاً على معدة فارغة مع الماء فقط، وانتظر 45 – 60 دقيقة قبل شرب القهوة أو تناول الإفطار لضمان الامتصاص الكامل.');
+            }
+
+            // 4. القولون العصبي وارتجاع المريء
+            if (d.conditions.includes('ibs') || d.conditions.includes('gerd')) {
+                advice.push('🌀 <strong>راحة الجهاز الهضمي:</strong> امضغ الطعام ببطء شديد، وتجنب الاستلقاء بعد الأكل لمدة ساعتين، وابتعد عن التوابل الحارة والمشروبات الغازية والمقليات.');
+            }
+
+            // 5. النقرس
+            if (d.conditions.includes('gout')) {
+                advice.push('🦶 <strong>ضبط اليوريك أسيد:</strong> قلل اللحوم الحمراء والكبدة والبقوليات المركزة، وأكثر من شرب الماء (أكثر من 2.5 لتر) لطرد أملاح اليوريك من الكلى.');
+                labs.push('فحص اليوريك أسيد (Uric Acid)');
+            }
+
+            // 6. عادات الأكل (1-2 وجبة أو نقرشات)
+            if (d.qMeals === '1-2') {
+                advice.push('⏰ <strong>تنشيط معدل الحرق:</strong> البقاء لساعات طويلة بدون أكل ثم تناول وجبة كبيرة يبطئ الحرق ويخزن الدهون. التزم بتوزيع وجباتك كما في الجدول للحفاظ على نشاط الأيض.');
+            } else if (d.qMeals === 'snacking') {
+                advice.push('🛑 <strong>إيقاف النقرشات المستمرة:</strong> النقرشة بين الوجبات ترفع الإنسولين طوال اليوم وتوقف حرق الدهون. التزم بـ 3 وجبات رئيسية و2 سناك محدد فقط.');
+            }
+
+            // 7. الجوع الليلي والحلويات
+            if (d.qCravings === 'yes' || d.qCravings === 'sometimes') {
+                advice.push('🌙 <strong>السيطرة على الجوع الليلي والحلويات:</strong> الجوع الليلي سببه نقص البروتين أو الماء نهاراً. عند الشعور بالجوع ليلاً تناول خياراً أو كوب لبن أو شاي دارسين دافئ بدون سكر.');
+            }
+
+            // 8. شرب الشاي والمنبهات
+            if (d.qDrinks === 'sugar_tea') {
+                advice.push('🍵 <strong>عادة شرب الشاي:</strong> يُمنع شرب الشاي بعد الطعام مباشرة لأنه يمنع امتصاص الحديد؛ أجّله بعد الوجبة بساعة، واستبدل السكر الأبيض بمحلي ستيفيا الطبيعي.');
+            } else if (d.qDrinks === 'soda') {
+                advice.push('🥤 <strong>إيقاف المشروبات الغازية:</strong> علبة واحدة من المشروبات الغازية تحتوي على 8 ملاعق سكر وتسبب الكبد الدهني. استبدلها بالماء الفوار مع شرائح الليمون والنعناع.');
+            }
+
+            // 9. جودة النوم
+            if (d.qSleep !== 'good') {
+                advice.push('😴 <strong>تأثير السهر على الوزن:</strong> قلة النوم والسهر يرفعان هرمون الكورتيزول وهرمون الجوع (الجريلين) مما يوقف نزول الوزن. حاول النوم قبل الساعة 12 ليلاً.');
+            }
+
+            // 10. الماء والنشاط الحركي
+            advice.push(`💧 <strong>خطة الترطيب والحركة:</strong> اشرب <strong>${d.waterLiters} لتر</strong> من الماء موزعة على مدار اليوم (كوبين قبل كل وجبة)، ومارس المشي السريع لمدة 30 دقيقة يومياً لتسريع حرق الدهون.`);
+
+            // عرض النصائح في الواجهة
+            document.getElementById('clinicalAdviceList').innerHTML = advice.map(item => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-slate-800 text-xs sm:text-sm leading-relaxed">
+                    ${item}
+                </div>
+            `).join('');
+
+            // عرض التحاليل المقترحة وتوصية العيادة
+            const uniqueLabs = [...new Set(labs)];
+            const bodySculptNote = (d.bmi >= 27 || (!isNaN(d.waist) && d.waist > 90))
+                ? ' كما نوصي بإجراء فحص مكونات الجسم <strong>(InBody)</strong> في العيادة لتحديد الدهون الحشوية ووضع خطة نحت القوام المناسبة.'
+                : '';
+
+            document.getElementById('suggestedLabsBox').innerHTML = `
+                <p class="font-black text-amber-900 mb-1">🔬 التحاليل المخبرية المقترحة للمراجعة القادمة:</p>
+                <p class="font-semibold leading-relaxed">${uniqueLabs.join(' • ')}.${bodySculptNote}</p>
+            `;
+
+            return advice.map(a => '• ' + a.replace(/<[^>]*>?/gm, ''));
+        }
+
+        // =================================================================
+        // أدوات التعديل والنسخ والمشاركة عبر واتساب العيادة
+        // =================================================================
+        function editInputsAgain() {
+            document.getElementById('clinicalReportView').classList.add('hidden');
+            document.getElementById('clinicalForm').classList.remove('hidden');
+            document.getElementById('modeControlBar').classList.remove('hidden');
+            if (formMode === 'wizard') {
+                document.getElementById('stepperBar').classList.remove('hidden');
+                goToStep(1);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForNewPatient() {
+            document.getElementById('clinicalForm').reset();
+            document.getElementById('condHealthy').checked = true;
+            document.getElementById('exclNone').checked = true;
+            editInputsAgain();
+            showToast('تم تصفير الحقول لاستقبال مراجع جديد', '✨');
+        }
+
+        function buildFormattedTextReport() {
+            const r = globalReportSummary;
+            if (!r) return '';
+
+            const condStr = r.activeCondNames.length > 0 ? r.activeCondNames.join('، ') : 'سليم عام';
+            return `*عيادة الدكتور محمد دبو الجبوري*
+*أخصائي التغذية العلاجية والسريرية والسمنة*
+📍 تكريت - شارع زيونة - مجمع زيونة الطبي
+================================
+*📋 التقرير السريري والبرنامج الغذائي:*
+• *اسم المراجع:* ${r.patientName}
+${r.patientPhone ? `• *الهاتف:* ${r.patientPhone}\n` : ''}• *البيانات:* ${r.genderText} | ${r.age} سنة | ${r.weight} كغم | ${r.height} سم
+• *مؤشر الكتلة (BMI):* ${r.bmiFixed} (${r.bmiStatus})
+• *الحالة الصحية:* ${condStr}
+${r.medsAndLabs ? `• *الأدوية/التحاليل:* ${r.medsAndLabs}\n` : ''}${r.customExcluded ? `• *استبعادات إضافية:* ${r.customExcluded}\n` : ''}${r.excludedNames.length ? `• *الأطعمة المستبعدة:* ${r.excludedNames.join('، ')}\n` : ''}• *النظام المختار:* ${r.styleLabel}
+
+*🔥 السعرات والماكروز اليومية:*
+• *السعرات العلاجية:* ${r.targetCal} سعرة/يوم
+• *البروتين:* ${r.protGrams} غم | *الكارب:* ${r.carbGrams} غم | *الدهون:* ${r.fatGrams} غم
+• *احتياج الماء:* ${r.waterLiters} لتر يومياً
+
+*🩺 أهم التوصيات السريرية:*
+${r.advicePlainList.slice(0, 4).join('\n')}
+
+📞 للحجز والاستفسار: 07711211211`;
+        }
+
+        function copyReportText() {
+            const text = buildFormattedTextReport();
+            if (!text) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ التقرير السريري إلى الحافظة بنجاح', '✅');
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي، يمكنك استخدام زر الطباعة أو الواتساب');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function sendToClinicWhatsApp() {
+            const text = buildFormattedTextReport();
+            if (!text) {
+                showToast('يرجى إصدار التقرير أولاً');
+                return;
+            }
+            const clinicPhone = '9647711211211';
+            const url = `https://wa.me/${clinicPhone}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+    </script>
+</body>
+</html>
