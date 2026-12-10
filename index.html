@@ -196,7 +196,6 @@
                     </a>
                     <a href="#consultSection" onclick="scrollToConsult(); return false;" class="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-navy-900 font-extrabold py-2.5 px-5 rounded-xl shadow-md transition active:scale-95 text-sm sm:text-base">
                         <span>🩺 استشارة أونلاين</span>
-                        <span class="consultPriceShort bg-white/60 px-2 py-0.5 rounded-lg text-xs">25 ألف</span>
                     </a>
                 </div>
 
@@ -204,7 +203,7 @@
                 <div class="hidden print-only text-left border-r-2 border-slate-300 pr-4">
                     <p class="font-extrabold text-sm">هاتف الحجز: <span dir="ltr">07711211211</span></p>
                     <p id="printHeaderDate" class="text-xs text-slate-600 mt-1"></p>
-                    <p class="text-xs font-bold text-tealMed-700 mt-0.5">ملف التقييم والبرنامج الغذائي المعتمد</p>
+                    <p class="text-xs font-bold text-tealMed-700 mt-0.5">تقييم مبدئي آلي – يُعتمد بعد مراجعة الدكتور</p>
                 </div>
             </div>
         </div>
@@ -811,6 +810,14 @@
                         <span>📋 إصدار التقرير السريري والبرنامج الغذائي</span>
                     </button>
                 </div>
+                <label id="consentBox" class="mt-4 flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" id="consentSave" class="mt-1 w-4 h-4 accent-teal-600 shrink-0">
+                    <span class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">أوافق على حفظ بياناتي في سجل عيادة الدكتور محمد دبو الجبوري لغرض المتابعة الطبية فقط <span class="text-slate-400 font-normal">(اختياري)</span></span>
+                </label>
+                <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+                <p id="privacyNote" class="mt-3 text-[11px] sm:text-xs text-slate-500 leading-relaxed text-center">
+                    🔒 إذا لم تؤشر على الموافقة، لا تُحفظ بياناتك في أي مكان وتبقى على جهازك فقط. وإذا وافقت، تُحفظ في سجل العيادة الخاص ولا يطّلع عليها غير الدكتور.
+                </p>
             </section>
         </form>
 
@@ -999,6 +1006,7 @@
                     <div class="text-xs text-slate-600 space-y-1 max-w-lg">
                         <p class="font-extrabold text-navy-800">ملاحظة العيادة الاستشارية:</p>
                         <p>يُرجى الالتزام بشرب الماء والمشي اليومي، ومراجعة العيادة بعد 14 يوماً لإجراء فحص مكونات الجسم (InBody) وتحديث السعرات.</p>
+                        <p class="font-bold text-red-700">⚠️ هذا التقرير ناتج آلياً من البيانات التي أدخلها المراجع بنفسه، وهو تقدير مبدئي لا يغني عن الفحص الطبي، ولا يُعد معتمداً إلا بتوقيع الدكتور وختمه.</p>
                         <p class="font-bold text-tealMed-700">العنوان: تكريت - شارع زيونة - مجمع زيونة الطبي | للحجز: 07711211211</p>
                     </div>
                     <div class="text-center border-2 border-dashed border-slate-300 rounded-2xl px-6 py-4 min-w-[210px] self-end">
@@ -1180,6 +1188,8 @@
                     <p>1. اضغط زر الحجز، وراح تنفتح محادثة واتساب العيادة وطلبك مكتوب بيها جاهز.</p>
                     <p>2. أرسل صور التحاليل وورقة الـ InBody بنفس المحادثة.</p>
                     <p>3. حوّل رسوم الاستشارة على كي كارد وأرسل صورة وصل التحويل بنفس المحادثة لتأكيد الموعد.</p>
+                    <p id="bookingSaveNote">4. عند الضغط على زر الحجز يُسجَّل طلبك (الاسم والهاتف وموعدك وشرح الحالة) في سجل العيادة الخاص لتنظيم المواعيد.</p>
+                    <p class="font-bold">🔒 تأكد أنك تتعامل مع رقم العيادة الرسمي <span dir="ltr">07711211211</span> فقط، ولا تحوّل أي مبلغ لرقم آخر.</p>
                 </div>
 
                 <!-- معلومات الدفع: كي كارد -->
@@ -1368,7 +1378,7 @@
                 const activity = parseFloat(document.getElementById('activity').value);
                 const goal = document.querySelector('input[name="goal"]:checked').value;
 
-                if (isNaN(age) || age < 18 || isNaN(weight) || weight < 15 || isNaN(height) || height < 70) {
+                if (isNaN(age) || age < 18 || age > 110 || isNaN(weight) || weight < 15 || weight > 300 || isNaN(height) || height < 70 || height > 240) {
                     showToast('يرجى التأكد من إدخال العمر والوزن والطول بشكل صحيح');
                     if (formMode === 'wizard') goToStep(1);
                     return;
@@ -1522,7 +1532,7 @@
                 };
                 const activeCondNames = conditions.map(c => condLabelsMap[c]).filter(Boolean);
                 document.getElementById('repMetaLine2').textContent = activeCondNames.length > 0
-                    ? `التشخيص المرافق: ${activeCondNames.join('، ')}`
+                    ? `حالات ذكرها المراجع: ${activeCondNames.join('، ')}`
                     : 'الحالة الصحية: سليم عام';
 
                 const styleLabelsMap = {
@@ -1611,6 +1621,31 @@
                     styleLabel: styleLabelsMap[dietStyle],
                     advicePlainList
                 };
+
+                // حفظ بيانات المراجع في سجل العيادة (Google Sheets) فقط إذا وافق
+                if (document.getElementById('consentSave').checked) {
+                    const activitySel = document.getElementById('activity');
+                    const goalInput = document.querySelector('input[name="goal"]:checked');
+                    sendToSheet({
+                        type: 'تقييم',
+                        name: document.getElementById('patientName').value.trim(),
+                        phone: patientPhone,
+                        gender: genderText,
+                        age, weight, height,
+                        waist: isNaN(waist) ? '' : waist,
+                        bodyFat: isNaN(bodyFat) ? '' : bodyFat,
+                        muscleMass: isNaN(muscleMass) ? '' : muscleMass,
+                        activity: activitySel.options[activitySel.selectedIndex].text,
+                        goal: goalInput.parentElement.textContent.trim(),
+                        conditions: activeCondNames.join('، '),
+                        meds: medsAndLabs,
+                        excluded: globalReportSummary.excludedNames.join('، '),
+                        customExcluded,
+                        dietStyle: styleLabelsMap[dietStyle],
+                        bmi: bmiFixed,
+                        targetCal
+                    });
+                }
 
                 // إخفاء النموذج وإظهار التقرير السريري
                 document.getElementById('clinicalForm').classList.add('hidden');
@@ -1977,7 +2012,7 @@
             if (excluded.includes('redmeat') || conditions.includes('gout')) proteins = proteins.filter(p => !p.includes('لحم'));
             if (excluded.includes('eggs')) proteins = proteins.filter(p => !p.includes('بيض'));
             if (excluded.includes('dairy')) proteins = proteins.filter(p => !p.includes('جبن'));
-            if (!excluded.includes('legumes') && !conditions.includes('ibs')) proteins.push('نصف كوب عدس أو حمص مسلوق');
+            if (!excluded.includes('legumes') && !conditions.includes('ibs') && !conditions.includes('gout')) proteins.push('نصف كوب عدس أو حمص مسلوق');
 
             let carbs = ['4 ملاعق تمن (أرز) بزل', 'نصف رغيف خبز شعير أو أسمر', '2 شريحة توست أسمر', 'حبة بطاطا صغيرة مسلوقة', '4 ملاعق شوفان', 'نصف كوب برغل أو فريك'];
             if (excluded.includes('gluten')) {
@@ -2015,6 +2050,9 @@
             if (d.conditions.includes('insulin_res') || d.conditions.includes('diabetes') || d.conditions.includes('pcos') || d.goal === 'insulin') {
                 advice.push('🩺 <strong>قاعدة ترتيب الأكل لخفض الإنسولين:</strong> ابدأ وجبتك بالسلطة الخضراء أولاً، ثم البروتين، واجعل النشويات (الخبز أو التمن) في آخر الوجبة؛ هذا الترتيب يقلل ارتفاع السكر والإنسولين بعد الأكل بنسبة تصل إلى 40%.');
                 labs.push('السكر التراكمي (HbA1c)', 'فحص الإنسولين الصائم (HOMA-IR)');
+            }
+            if (d.conditions.includes('diabetes')) {
+                advice.unshift('⚠️ <strong>تنبيه مهم لمرضى السكري:</strong> إذا كنت تستخدم الإنسولين أو حبوباً تخفض السكر (مثل الكلايكلازايد أو الأماريل)، فلا تبدأ تقليل السعرات والنشويات قبل مراجعة الدكتور لتعديل الجرعة، لتجنب هبوط السكر. افحص السكر بانتظام خلال الأسبوع الأول.');
             }
 
             // 2. ارتفاع الضغط والدهون
@@ -2133,6 +2171,7 @@ ${r.medsAndLabs ? `• *الأدوية/التحاليل:* ${r.medsAndLabs}\n` : 
 *🩺 أهم التوصيات السريرية:*
 ${r.advicePlainList.slice(0, 4).join('\n')}
 
+_⚠️ تقييم مبدئي آلي من بيانات المراجع، لا يغني عن الفحص الطبي._
 📞 للحجز والاستفسار: 07711211211`;
         }
 
@@ -2170,6 +2209,31 @@ ${r.advicePlainList.slice(0, 4).join('\n')}
         // الاستشارة الطبية المدفوعة أونلاين
         // (غيّر السعر أو المدة من هنا فقط وتتحدث بكل الصفحة)
         // =================================================================
+        // =================================================================
+        // سجل المراجعين في Google Sheets
+        // الصق هنا رابط Web App الذي تحصل عليه من Google Apps Script (ينتهي بـ /exec)
+        // إذا تركته فارغاً لا يُحفظ أي شيء
+        // =================================================================
+        const SHEET_URL = '';
+
+        let lastSentPayload = '';
+        function sendToSheet(payload) {
+            if (!SHEET_URL) return;
+            payload.website = document.getElementById('hpWebsite').value; // فخ للبرامج الآلية
+            const body = JSON.stringify(payload);
+            if (body === lastSentPayload) return; // منع تكرار نفس السجل
+            lastSentPayload = body;
+            try {
+                fetch(SHEET_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body,
+                    keepalive: true
+                }).catch(() => {});
+            } catch (e) { /* لا نوقف عمل الصفحة إذا فشل الحفظ */ }
+        }
+
         const CONSULT_CONFIG = {
             price: 25000,        // سعر الاستشارة بالدينار العراقي
             durationMin: 20,     // مدة المكالمة بالدقائق
@@ -2269,12 +2333,29 @@ ${notes ? `\n*📝 شرح الحالة:*\n${notes}\n` : ''}
                 if (rep) msg += `\n\n================================\n${rep}`;
             }
 
+            // تسجيل طلب الحجز في سجل العيادة
+            sendToSheet({
+                type: 'حجز استشارة',
+                name, phone,
+                consultType: type,
+                consultDate: dateText,
+                consultTime: time,
+                notes
+            });
+
             const url = `https://wa.me/${CONSULT_CONFIG.clinicPhone}?text=${encodeURIComponent(msg)}`;
             window.open(url, '_blank', 'noopener,noreferrer');
             showToast('تم تجهيز طلبك، أكمل الإرسال في الواتساب وأرفق صور التحاليل', '✅');
         }
 
         initConsultSection();
+
+        // إذا لم يُربط سجل Google Sheets بعد: نخفي خيار الحفظ ونوضح أن البيانات لا تُحفظ
+        if (!SHEET_URL) {
+            document.getElementById('consentBox').classList.add('hidden');
+            document.getElementById('bookingSaveNote').classList.add('hidden');
+            document.getElementById('privacyNote').textContent = '🔒 بياناتك لا تُحفظ على الموقع ولا تُرسل لأي جهة، وتبقى على جهازك فقط. تصل إلى العيادة عبر الواتساب فقط إذا ضغطت زر الإرسال بنفسك.';
+        }
     </script>
 </body>
 </html>
