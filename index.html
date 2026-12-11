@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>عيادة الدكتور محمد دبو الجبوري | النظام السريري المتكامل للتغذية العلاجية</title>
+    <meta name="claude:search" content="Arabic clinical nutrition calculator and diet-plan generator for a nutrition clinic. The user enters age, weight, height, InBody readings, labs and medications, and gets calories, macros, a 7-day Iraqi meal plan, shopping list, lab and medication notes, progress chart and follow-up date, with WhatsApp sharing and printing. Navy and teal right-to-left design with cards. Also known as a diet planner, BMI and calorie calculator, or dietitian report tool.">
+    <!-- وصف الصفحة ومعاينة الرابط عند مشاركته على واتساب وفيسبوك -->
+    <meta name="description" content="احسب سعراتك ومؤشر كتلة جسمك واحصل على برنامج غذائي عراقي لمدة 7 أيام مجاناً، مع نظام رمضان وقائمة تسوق وقراءة تحاليل – عيادة الدكتور محمد دبو الجبوري للتغذية العلاجية والسمنة، تكريت.">
+    <meta name="theme-color" content="#0f172a">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_IQ">
+    <meta property="og:site_name" content="عيادة الدكتور محمد دبو الجبوري">
+    <meta property="og:title" content="احسب برنامجك الغذائي مجاناً | د. محمد دبو الجبوري">
+    <meta property="og:description" content="سعراتك اليومية + جدول أكل عراقي 7 أيام + نظام رمضان + قائمة تسوق. تقييم مجاني بدقيقتين.">
+    <!-- بعد رفع الصفحة: ضع رابط صورة الغلاف هنا حتى تظهر بالمعاينة -->
+    <!-- <meta property="og:image" content="https://موقعك/cover.jpg"> -->
+    <!-- مكتبة رمز QR (للورقة المطبوعة وصورة المشاركة) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
     <!-- خطوط عربية طبية واضحة وأنيقة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -132,6 +145,26 @@
                 color: #0f172a !important;
                 border: 1px solid #94a3b8 !important;
             }
+            .print-day {
+                break-inside: avoid;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 6px 10px;
+                margin-bottom: 6px;
+                font-size: 10pt;
+            }
+            .print-day h5 {
+                font-weight: 900;
+                margin: 0 0 3px 0;
+                color: #0f766e !important;
+            }
+            .print-day p {
+                margin: 1px 0;
+                line-height: 1.5;
+            }
+            .page-break-before {
+                break-before: page;
+            }
         }
     </style>
 </head>
@@ -213,6 +246,17 @@
     <!-- الحاوية الرئيسية للتطبيق -->
     <!-- ===================================================================== -->
     <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 print-wrapper">
+
+        <!-- شريط العد التنازلي لرمضان (يظهر تلقائياً قبل رمضان بـ 75 يوماً وخلاله) -->
+        <div id="ramadanBanner" class="hidden no-print mb-6 rounded-2xl p-4 bg-gradient-to-l from-indigo-900 via-navy-800 to-tealMed-800 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-center sm:text-right">
+                <p id="ramadanBannerTitle" class="font-black text-base sm:text-lg"></p>
+                <p class="text-xs text-indigo-100 font-bold mt-0.5">برنامج خاص يوزّع أكلك بين الفطور والسحور مع خطة الماء والحركة</p>
+            </div>
+            <button type="button" onclick="pickRamadanMode()" class="shrink-0 w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-navy-900 font-extrabold py-2.5 px-5 rounded-xl shadow transition active:scale-95">
+                🌙 جرّب نظام رمضان
+            </button>
+        </div>
 
         <!-- شريط التحكم العلوي: التبديل بين وضع المريض ووضع العيادة السريع -->
         <div id="modeControlBar" class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-slate-200/90 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
@@ -382,6 +426,34 @@
                         </div>
                     </div>
 
+                    <!-- زيارة متابعة: الوزن السابق لحساب التقدم -->
+                    <div class="md:col-span-2 bg-emerald-50/60 rounded-2xl p-4 border border-emerald-200/80">
+                        <button type="button" onclick="toggleBox('followFields', 'followToggleIcon')" class="w-full flex items-center justify-between text-right font-extrabold text-sm text-navy-700">
+                            <span class="flex items-center gap-2">
+                                <span>🔁</span> مراجعة متابعة؟ (للمراجعين السابقين – لحساب تقدّمك)
+                            </span>
+                            <span id="followToggleIcon" class="text-emerald-700 text-xs bg-white px-2.5 py-1 rounded-lg border border-emerald-200">+ إظهار الحقول</span>
+                        </button>
+                        <div id="followFields" class="hidden grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-emerald-200">
+                            <div>
+                                <label for="prevWeight" class="block text-xs font-bold text-slate-600 mb-1.5">الوزن بالزيارة السابقة (كغم)</label>
+                                <input type="number" id="prevWeight" min="15" max="300" step="0.1" inputmode="decimal" placeholder="مثال: 92"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:border-tealMed-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="prevDate" class="block text-xs font-bold text-slate-600 mb-1.5">تاريخ الزيارة السابقة</label>
+                                <input type="date" id="prevDate"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:border-tealMed-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="prevWaist" class="block text-xs font-bold text-slate-600 mb-1.5">محيط الخصر السابق (سم)</label>
+                                <input type="number" id="prevWaist" min="40" max="200" placeholder="اختياري"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:border-tealMed-600 focus:outline-none">
+                            </div>
+                            <p id="followHint" class="sm:col-span-3 text-[11px] font-bold text-emerald-800">💡 إذا سويت التقييم قبل على هذا الجهاز، نعبّي وزنك السابق تلقائياً بعد كتابة رقم الهاتف.</p>
+                        </div>
+                    </div>
+
                     <!-- مستوى النشاط اليومي -->
                     <div class="md:col-span-2">
                         <label for="activity" class="block text-sm font-extrabold text-slate-700 mb-2">مستوى النشاط والحركة اليومية <span class="text-red-500">*</span></label>
@@ -546,10 +618,23 @@
                 <!-- الأدوية والتحاليل -->
                 <div class="mb-6 bg-navy-50/70 p-4 rounded-2xl border border-navy-100">
                     <label for="medsAndLabs" class="block text-sm font-extrabold text-navy-800 mb-1.5">
-                        ثانياً: الأدوية الحالية أو نتائج التحاليل المهمة <span class="text-slate-500 font-normal">(اختياري)</span>
+                        ثانياً: الأدوية والمكملات اللي تاخذها حالياً <span class="text-slate-500 font-normal">(اختياري – البرنامج يطلّع تنبيهات الأكل الخاصة بكل دواء)</span>
                     </label>
-                    <input type="text" id="medsAndLabs" placeholder="مثال: كلوكوفاج 500، ثايروكسين 50، نقص فيتامين D، مخزون الحديد، تراكمي 6.4..."
+                    <input type="text" id="medsAndLabs" placeholder="مثال: كلوكوفاج 500، ثايروكسين 50، حبوب حديد، أوزمبك..."
                         class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:border-tealMed-600 focus:outline-none">
+
+                    <!-- نتائج التحاليل المنظمة -->
+                    <div class="mt-4 bg-white rounded-2xl p-4 border border-navy-100">
+                        <button type="button" onclick="toggleBox('labFields', 'labToggleIcon')" class="w-full flex items-center justify-between text-right font-extrabold text-sm text-navy-700">
+                            <span class="flex items-center gap-2">
+                                <span>🔬</span> نتائج التحاليل (اختياري – البرنامج يقراها ويكيّف النظام عليها)
+                            </span>
+                            <span id="labToggleIcon" class="text-tealMed-600 text-xs bg-tealMed-50 px-2.5 py-1 rounded-lg border border-tealMed-200">+ إظهار الحقول</span>
+                        </button>
+                        <div id="labFields" class="hidden grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-200">
+                            <!-- يتم توليد حقول التحاليل برمجياً من قائمة LAB_DEFS -->
+                        </div>
+                    </div>
                 </div>
 
                 <!-- أسئلة نمط الحياة والعادات الغذائية -->
@@ -797,6 +882,17 @@
                                 <p class="text-xs text-slate-500">تنظيم الوجبات خلال 8 ساعات وصيام 16 ساعة لرفع الحرق</p>
                             </div>
                         </label>
+
+                        <label class="opt-card cursor-pointer sm:col-span-2">
+                            <input type="radio" name="dietStyle" value="ramadan" id="styleRamadan" class="sr-only">
+                            <div class="opt-box p-4 rounded-xl border-2 border-slate-200 bg-white transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-extrabold text-sm sm:text-base">🌙 نظام رمضان (فطور وسحور)</span>
+                                    <span class="dot-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                                </div>
+                                <p class="text-xs text-slate-500">كسر صيام خفيف، فطور رئيسي، سناك بعد التراويح، وسحور يشبعك لآخر النهار، مع خطة الماء والحلويات</p>
+                            </div>
+                        </label>
                     </div>
                 </div>
 
@@ -836,11 +932,14 @@
                     <button type="button" onclick="copyReportText()" class="flex items-center gap-1.5 bg-navy-50 hover:bg-navy-100 text-navy-800 border border-navy-200 font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition">
                         <span>📄 نسخ التقرير</span>
                     </button>
-                    <button type="button" onclick="window.print()" class="flex items-center gap-1.5 bg-navy-800 hover:bg-navy-900 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition">
-                        <span>🖨️ طباعة (A4)</span>
+                    <button type="button" onclick="printReport()" class="flex items-center gap-1.5 bg-navy-800 hover:bg-navy-900 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition">
+                        <span>🖨️ طباعة / حفظ PDF</span>
                     </button>
                     <button type="button" onclick="sendToClinicWhatsApp()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition">
                         <span>💬 إرسال لواتساب العيادة</span>
+                    </button>
+                    <button type="button" id="btnSendPatient" onclick="sendToPatientWhatsApp()" class="hidden flex items-center gap-1.5 bg-tealMed-600 hover:bg-tealMed-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition">
+                        <span>📲 إرسال البرنامج للمراجع</span>
                     </button>
                 </div>
             </div>
@@ -938,6 +1037,27 @@
                 </div>
             </section>
 
+            <!-- تقدّم المراجع منذ الزيارة السابقة + رسم بياني للوزن -->
+            <section id="progressSection" class="hidden bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-emerald-200 print-card">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <h3 class="text-xl font-black text-navy-800 flex items-center gap-2"><span>📈</span> تقدّمك منذ الزيارة السابقة</h3>
+                    <button type="button" onclick="clearPersonHistory()" class="no-print text-[11px] font-bold text-slate-400 hover:text-red-600">🗑️ مسح سجل هذا المراجع من الجهاز</button>
+                </div>
+                <div id="progressSummary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div>
+                <p id="progressVerdict" class="p-3.5 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed"></p>
+                <div id="progressChart" class="mt-4"></div>
+            </section>
+
+            <!-- قراءة التحاليل المخبرية -->
+            <section id="labsSection" class="hidden bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90 print-card">
+                <div class="border-b border-slate-100 pb-4 mb-5">
+                    <h3 class="text-xl font-black text-navy-800 flex items-center gap-2"><span>🔬</span> قراءة التحاليل المخبرية</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">قراءة استرشادية حسب الحدود المعتمدة بأغلب المختبرات للبالغين – التشخيص والعلاج يحددها الطبيب</p>
+                </div>
+                <div id="labsList" class="space-y-2.5"></div>
+                <p id="labsAdaptNote" class="hidden mt-4 p-3 rounded-xl bg-tealMed-50 border border-tealMed-200 text-xs sm:text-sm font-extrabold text-tealMed-800"></p>
+            </section>
+
             <!-- 2. الجدول الغذائي التفاعلي (7 أيام + تبديل ذكي لكل وجبة) -->
             <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90 print-card">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
@@ -957,16 +1077,20 @@
                     <!-- يتم توليد أزرار الأيام 1 إلى 7 برمجياً -->
                 </div>
 
-                <!-- عنوان اليوم المعروض (يظهر في الشاشة والطباعة) -->
-                <div class="flex items-center justify-between bg-navy-50 px-4 py-2.5 rounded-xl border border-navy-100 mb-4">
+                <!-- عنوان اليوم المعروض (على الشاشة فقط) -->
+                <div class="no-print flex items-center justify-between bg-navy-50 px-4 py-2.5 rounded-xl border border-navy-100 mb-4">
                     <span id="currentDayTitle" class="font-black text-navy-800 text-base">اليوم الأول (السبت)</span>
                     <span class="text-xs font-bold text-tealMed-700">نموذج تقريبي يراجعه الدكتور</span>
                 </div>
 
-                <!-- حاوية الوجبات الخمس لليوم المحدد -->
-                <div class="space-y-3.5" id="dailyMealsList">
-                    <!-- يتم رسم الوجبات (فطور، سناك 1، غداء، سناك 2، عشاء) هنا -->
+                <!-- حاوية وجبات اليوم المحدد (على الشاشة فقط) -->
+                <div class="no-print space-y-3.5" id="dailyMealsList">
+                    <!-- يتم رسم الوجبات هنا -->
                 </div>
+                <p class="no-print mt-3 text-[11px] font-bold text-slate-500">🔥 الرقم بجانب كل وجبة هو حصتها التقريبية من سعراتك اليومية، حتى تعرف وين تقلل أو تزيد.</p>
+
+                <!-- الجدول الأسبوعي الكامل (يظهر عند الطباعة فقط) -->
+                <div id="printWeekPlan" class="hidden print-only"></div>
             </section>
 
             <!-- 3. قائمة البدائل الذكية (Food Exchange List) -->
@@ -983,6 +1107,21 @@
                 </div>
             </section>
 
+            <!-- قائمة التسوق الأسبوعية (تتحدث تلقائياً عند تبديل أي وجبة) -->
+            <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <h3 class="text-xl font-black text-navy-800 flex items-center gap-2"><span>🛒</span> قائمة التسوق للأسبوع</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">مطلّعة من جدولك نفسه، والرقم يعني بكم وجبة تحتاجه خلال الأسبوع</p>
+                    </div>
+                    <div class="no-print flex gap-2">
+                        <button type="button" onclick="copyShoppingList()" class="bg-navy-50 hover:bg-navy-100 text-navy-800 border border-navy-200 font-extrabold text-xs py-2 px-3.5 rounded-xl transition">📄 نسخ</button>
+                        <button type="button" onclick="sendShoppingList()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-2 px-3.5 rounded-xl transition">💬 إرسال بالواتساب</button>
+                    </div>
+                </div>
+                <div id="shoppingListGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 gap-3 print:gap-2 text-xs sm:text-sm print:text-[11px]"></div>
+            </section>
+
             <!-- 4. التوجيهات السريرية المخصصة للدكتور محمد دبو الجبوري -->
             <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90 print-card">
                 <div class="border-b border-slate-100 pb-4 mb-5">
@@ -996,6 +1135,9 @@
                     <!-- يتم توليد النصائح السريرية المخصصة هنا -->
                 </div>
 
+                <!-- تنبيهات الأدوية ويا الأكل -->
+                <div id="medAlertsBox" class="hidden mt-5 p-4 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs sm:text-sm text-rose-950"></div>
+
                 <!-- مربع التحاليل المقترحة والمتابعة في العيادة -->
                 <div id="suggestedLabsBox" class="mt-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-amber-950">
                     <!-- يظهر التحاليل المقترحة حسب الحالة -->
@@ -1005,14 +1147,21 @@
                 <div class="mt-6 pt-5 border-t-2 border-slate-200 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
                     <div class="text-xs text-slate-600 space-y-1 max-w-lg">
                         <p class="font-extrabold text-navy-800">ملاحظة العيادة الاستشارية:</p>
-                        <p>يُرجى الالتزام بشرب الماء والمشي اليومي، ومراجعة العيادة بعد 14 يوماً لإجراء فحص مكونات الجسم (InBody) وتحديث السعرات.</p>
+                        <p>يُرجى الالتزام بشرب الماء والمشي اليومي، ومراجعة العيادة بعد <span class="followUpDaysText">14</span> يوماً لإجراء فحص مكونات الجسم (InBody) وتحديث السعرات.</p>
+                        <p class="font-extrabold text-navy-800">📅 موعد المراجعة المقترح: <span id="followUpDateText"></span></p>
                         <p class="font-bold text-red-700">⚠️ هذا التقرير ناتج آلياً من البيانات التي أدخلها المراجع بنفسه، وهو تقدير مبدئي لا يغني عن الفحص الطبي، ولا يُعد معتمداً إلا بتوقيع الدكتور وختمه.</p>
                         <p class="font-bold text-tealMed-700">العنوان: تكريت - شارع زيونة - مجمع زيونة الطبي | للحجز: 07711211211</p>
                     </div>
-                    <div class="text-center border-2 border-dashed border-slate-300 rounded-2xl px-6 py-4 min-w-[210px] self-end">
-                        <p class="font-black text-navy-800 text-sm">الدكتور محمد دبو الجبوري</p>
-                        <p class="text-[11px] font-bold text-slate-500">أخصائي التغذية العلاجية والسريرية والسمنة</p>
-                        <p class="text-[11px] text-slate-400 mt-4">التوقيع والختم الطبي</p>
+                    <div class="flex items-end gap-4 self-end">
+                        <div id="reportQrBox" class="hidden text-center">
+                            <div id="reportQr" class="inline-block bg-white p-1.5 rounded-lg border border-slate-200"></div>
+                            <p id="reportQrCaption" class="text-[10px] font-bold text-slate-500 mt-1 max-w-[110px] leading-tight"></p>
+                        </div>
+                        <div class="text-center border-2 border-dashed border-slate-300 rounded-2xl px-6 py-4 min-w-[210px]">
+                            <p class="font-black text-navy-800 text-sm">الدكتور محمد دبو الجبوري</p>
+                            <p class="text-[11px] font-bold text-slate-500">أخصائي التغذية العلاجية والسريرية والسمنة</p>
+                            <p class="text-[11px] text-slate-400 mt-4">التوقيع والختم الطبي</p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1028,9 +1177,50 @@
                 </button>
             </div>
 
+            <!-- خطوتك الجاية: تذكير المراجعة + صورة النتيجة + مشاركة صديق -->
+            <section class="no-print bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                <h3 class="text-lg sm:text-xl font-black text-navy-800 mb-1">🚀 خطوتك الجاية</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">ثبّت موعد مراجعتك، وشارك بدايتك ويا أهلك وأصدقائك</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button type="button" onclick="downloadFollowUpICS()" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-tealMed-500 bg-slate-50 hover:bg-tealMed-50 text-right transition">
+                        <span class="block text-xl">📅</span>
+                        <span class="block font-extrabold text-sm text-navy-800 mt-1">ذكّرني بموعد المراجعة</span>
+                        <span class="block text-[11px] font-bold text-slate-500">يضيفه لتقويم موبايلك مع تنبيه قبله بيوم</span>
+                    </button>
+                    <button type="button" onclick="bookFollowUpWhatsApp()" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50 text-right transition">
+                        <span class="block text-xl">💬</span>
+                        <span class="block font-extrabold text-sm text-navy-800 mt-1">احجز المراجعة بالعيادة</span>
+                        <span class="block text-[11px] font-bold text-slate-500">رسالة جاهزة لواتساب العيادة بالموعد المقترح</span>
+                    </button>
+                    <button type="button" onclick="openShareCard()" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-500 bg-slate-50 hover:bg-amber-50 text-right transition">
+                        <span class="block text-xl">🖼️</span>
+                        <span class="block font-extrabold text-sm text-navy-800 mt-1">صورة نتيجتي للستوري</span>
+                        <span class="block text-[11px] font-bold text-slate-500">صورة جاهزة للواتساب والإنستغرام</span>
+                    </button>
+                    <button type="button" onclick="shareProgram()" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 bg-slate-50 hover:bg-indigo-50 text-right transition">
+                        <span class="block text-xl">🤝</span>
+                        <span class="block font-extrabold text-sm text-navy-800 mt-1">أرسل الحاسبة لصديق</span>
+                        <span id="referralHint" class="block text-[11px] font-bold text-slate-500">خلّي غيرك يحسب برنامجه مجاناً</span>
+                    </button>
+                </div>
+
+                <!-- تحدي الالتزام 14 يوم -->
+                <div class="mt-5 p-4 rounded-2xl bg-gradient-to-l from-amber-50 to-white border border-amber-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div>
+                            <p class="font-black text-navy-800 text-sm sm:text-base">🏆 تحدي الالتزام <span class="followUpDaysText">14</span> يوم</p>
+                            <p class="text-[11px] sm:text-xs font-bold text-slate-600">أشّر على اليوم إذا التزمت بالجدول + شربت ماءك + مشيت 30 دقيقة. يبقى محفوظ على موبايلك.</p>
+                        </div>
+                        <span id="challengeCount" class="shrink-0 text-xs font-black bg-amber-400 text-navy-900 px-3 py-1 rounded-full">0 / 14</span>
+                    </div>
+                    <div id="challengeGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+                    <p id="challengeMsg" class="hidden mt-3 text-xs sm:text-sm font-extrabold text-emerald-800"></p>
+                </div>
+            </section>
+
             <!-- أزرار ختامية سفلية -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 no-print">
-                <button type="button" onclick="window.print()" class="bg-navy-800 hover:bg-navy-900 text-white font-extrabold py-4 px-5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                <button type="button" onclick="printReport()" class="bg-navy-800 hover:bg-navy-900 text-white font-extrabold py-4 px-5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
                     <span>🖨️ طباعة الملف (A4)</span>
                 </button>
                 <button type="button" onclick="sendToClinicWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 px-5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
@@ -1211,11 +1401,28 @@
         </section>
     </main>
 
+    <!-- نافذة صورة النتيجة للمشاركة -->
+    <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/70 no-print flex items-center justify-center p-4" onclick="if (event.target === this) closeShareCard()">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 w-full max-w-sm shadow-2xl max-h-[95vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <p class="font-black text-navy-800">🖼️ صورة نتيجتك</p>
+                <button type="button" onclick="closeShareCard()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2">&times;</button>
+            </div>
+            <img id="shareCardImg" alt="صورة نتيجتك" class="w-full rounded-2xl border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500 mt-2">الصورة ما بيها وزنك ولا حالتك الصحية، بس سعراتك وماءك وهدفك. شوفها قبل لا تنشرها.</p>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+                <button type="button" id="shareCardShareBtn" onclick="shareCardNative()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3 rounded-xl transition">📤 مشاركة</button>
+                <a id="shareCardDownload" download="nateejti-dr-dabo.png" class="text-center bg-navy-800 hover:bg-navy-900 text-white font-extrabold text-sm py-3 rounded-xl transition">⬇️ تحميل</a>
+            </div>
+        </div>
+    </div>
+
     <!-- تذييل الموقع -->
     <footer class="bg-navy-900 text-slate-300 py-6 mt-12 no-print">
         <div class="max-w-5xl mx-auto px-4 text-center space-y-1">
             <p class="font-extrabold text-white text-sm sm:text-base">عيادة الدكتور محمد دبو الجبوري - أخصائي التغذية العلاجية والسريرية والسمنة</p>
             <p class="text-xs text-slate-400">تكريت - شارع زيونة - مجمع زيونة الطبي | أوقات الدوام: 3:00 عصراً – 9:00 مساءً | الحجز: <span dir="ltr">07711211211</span></p>
+            <div id="socialLinks" class="hidden flex flex-wrap items-center justify-center gap-2 pt-3"></div>
         </div>
     </footer>
 
@@ -1230,6 +1437,32 @@
         let weeklyPlanData = []; // مصفوفة خطة 7 أيام، كل يوم يحتوي 5 وجبات مع مؤشر البديل المختار
         let mealPools = {}; // بنوك الوجبات المصفاة حسب حالة المريض
         let globalReportSummary = null;
+        let currentDietStyle = 'iraqi_home'; // نمط النظام الحالي للتقرير المعروض
+        let currentTargetCal = 0;            // السعرات المستهدفة للتقرير المعروض
+        let currentLabResults = [];          // نتائج قراءة التحاليل
+        let currentMedAlerts = [];           // تنبيهات الأدوية
+        let currentProgress = null;          // ملخص التقدم منذ الزيارة السابقة
+
+        // =================================================================
+        // إعدادات العيادة للميزات الجديدة (عدّلها من هنا فقط)
+        // =================================================================
+        const CLINIC_CONFIG = {
+            name: 'الدكتور محمد دبو الجبوري',
+            shortName: 'د. محمد دبو الجبوري',
+            phoneLocal: '07711211211',
+            address: 'تكريت - شارع زيونة - مجمع زيونة الطبي',
+            followUpDays: 14,         // بعد كم يوم المراجعة
+            followUpHour: 16,         // ساعة موعد المراجعة المقترح (16 = 4 عصراً)
+            publicUrl: '',            // رابط الصفحة بعد رفعها على الإنترنت (يظهر بالـ QR ورسائل المشاركة). إذا فارغ نستخدم رابط واتساب العيادة
+            ramadanStart: '2027-02-08', // أول يوم رمضان حسب الحسابات الفلكية (عدّله حسب الإعلان الرسمي)
+            referralNote: '',         // مثال: 'خصم 5,000 دينار لك ولصديقك عند أول مراجعة' – إذا فارغ ما يظهر
+            social: {                 // روابط صفحات العيادة – اللي يبقى فارغ ما يظهر
+                instagram: '',
+                facebook: '',
+                tiktok: '',
+                maps: ''
+            }
+        };
 
         const DAY_NAMES = [
             'اليوم الأول (السبت)',
@@ -1341,6 +1574,16 @@
             }
         }
 
+        // فتح/إغلاق أي مربع حقول اختيارية (المتابعة، التحاليل)
+        function toggleBox(boxId, iconId, forceOpen) {
+            const box = document.getElementById(boxId);
+            const icon = document.getElementById(iconId);
+            const open = forceOpen === true ? true : box.classList.contains('hidden');
+            box.classList.toggle('hidden', !open);
+            box.classList.toggle('grid', open);
+            icon.textContent = open ? '− إخفاء الحقول' : '+ إظهار الحقول';
+        }
+
         // التحكم في مربعات اختيار الأمراض
         function handleHealthyToggle(el) {
             if (el.checked) {
@@ -1405,15 +1648,30 @@
                 const customExcluded = document.getElementById('customExcluded').value.trim();
                 const dietStyle = document.querySelector('input[name="dietStyle"]:checked').value;
 
+                // قراءة التحاليل وتنبيهات الأدوية
+                const labRead = readLabs(gender);
+                currentLabResults = labRead.results;
+                currentMedAlerts = getMedAlerts(medsAndLabs);
+                const onHypoMeds = currentMedAlerts.some(a => a.id === 'hypo');
+                const onSglt2 = currentMedAlerts.some(a => a.id === 'sglt2');
+
                 const underweight = weight / Math.pow(height / 100, 2) < 18.5;
                 if (conditions.includes('pregnancy') || conditions.includes('kidney') || (underweight && (goal === 'lose' || goal === 'sculpt'))) {
                     showToast('حالتك تحتاج تقييماً مباشراً من الدكتور، يرجى حجز موعد');
                     return;
                 }
-                if (dietStyle === 'if168' && conditions.includes('diabetes')) {
-                    showToast('الصيام المتقطع مع السكري يحتاج موافقة الدكتور، اختر نمطاً آخر');
+                if (dietStyle === 'if168' && (conditions.includes('diabetes') || onHypoMeds || onSglt2)) {
+                    showToast('الصيام المتقطع مع السكري أو أدوية السكر يحتاج موافقة الدكتور، اختر نمطاً آخر');
+                    if (formMode === 'wizard') goToStep(3);
                     return;
                 }
+
+                // الحالات المعتمدة لبناء النظام = اللي اختارها المراجع + اللي بيّنتها التحاليل
+                const planConditions = [...conditions];
+                if (labRead.flags.glycemic && !['insulin_res', 'diabetes', 'pcos'].some(c => planConditions.includes(c))) planConditions.push('insulin_res');
+                if (labRead.flags.uric && !planConditions.includes('gout')) planConditions.push('gout');
+                if (labRead.flags.lipids && !planConditions.includes('cholesterol')) planConditions.push('cholesterol');
+                if (labRead.flags.tg) planConditions.push('lab_tg');
 
                 // 2. الحسابات الطبية والحيوية
                 const heightM = height / 100;
@@ -1460,7 +1718,7 @@
                 let protPct = 25, carbPct = 45, fatPct = 30;
                 let goalPlanText = '';
 
-                const hasInsulinOrDiabetes = conditions.includes('insulin_res') || conditions.includes('diabetes') || conditions.includes('pcos') || goal === 'insulin';
+                const hasInsulinOrDiabetes = planConditions.includes('insulin_res') || planConditions.includes('diabetes') || planConditions.includes('pcos') || goal === 'insulin';
                 const isPregnant = conditions.includes('pregnancy');
 
                 if (isPregnant) {
@@ -1505,6 +1763,17 @@
                     fatPct = 38;
                 }
 
+                // تقدّم المراجع منذ الزيارة السابقة (وإذا الوزن ثابت نقلل 100 سعرة ضمن الحد الآمن)
+                currentProgress = computeProgress({ weight, waist, goal });
+                if (currentProgress && currentProgress.plateau && !isPregnant && (goal === 'lose' || goal === 'sculpt' || goal === 'insulin')) {
+                    const floorCal = gender === 'male' ? 1450 : 1200;
+                    const adjusted = Math.max(floorCal, targetCal - 100);
+                    if (adjusted < targetCal) {
+                        targetCal = adjusted;
+                        currentProgress.calAdjusted = true;
+                    }
+                }
+
                 const protGrams = Math.round((targetCal * (protPct / 100)) / 4);
                 const carbGrams = Math.round((targetCal * (carbPct / 100)) / 4);
                 const fatGrams = Math.round((targetCal * (fatPct / 100)) / 9);
@@ -1539,7 +1808,8 @@
                     iraqi_home: 'نمط: أكل بيتي وعراقي صحي',
                     budget: 'نمط: اقتصادي وبسيط',
                     lowcarb: 'نمط: قليل الكربوهيدرات (Low-Carb)',
-                    if168: 'نمط: صيام متقطع (16/8)'
+                    if168: 'نمط: صيام متقطع (16/8)',
+                    ramadan: 'نمط: نظام رمضان (فطور وسحور)'
                 };
 
                 document.getElementById('repTargetCal').textContent = targetCal;
@@ -1558,18 +1828,8 @@
                 document.getElementById('repTDEE').textContent = `${tdee} سعرة`;
                 document.getElementById('repWater').textContent = `${waterLiters} لتر (${waterCups} كوب)`;
 
-                // عرض InBody إذا أدخلها المستخدم
-                const inbodyBox = document.getElementById('repInBodyBox');
-                let inbodyParts = [];
-                if (!isNaN(waist)) inbodyParts.push(`📏 محيط الخصر: <span class="text-tealMed-700 font-black">${waist} سم</span>`);
-                if (!isNaN(bodyFat)) inbodyParts.push(`📉 نسبة الدهون: <span class="text-amber-700 font-black">${bodyFat}%</span>`);
-                if (!isNaN(muscleMass)) inbodyParts.push(`💪 كتلة العضلات: <span class="text-navy-800 font-black">${muscleMass} كغم</span>`);
-                if (inbodyParts.length > 0) {
-                    inbodyBox.innerHTML = inbodyParts.join('<span class="text-slate-300">|</span>');
-                    inbodyBox.classList.remove('hidden');
-                } else {
-                    inbodyBox.classList.add('hidden');
-                }
+                // عرض InBody ومؤشرات الخطر (نسبة الخصر للطول، حدود الخصر والدهون حسب الجنس)
+                renderBodyIndices({ waist, bodyFat, muscleMass, height, gender });
 
                 // الماكروز
                 document.getElementById('repMacroRatios').textContent = `النسب العلاجية: ${protPct}% بروتين • ${carbPct}% كارب • ${fatPct}% دهون`;
@@ -1582,18 +1842,30 @@
                 document.getElementById('repFatGrams').textContent = `${fatGrams} غرام`;
 
                 // 4. بناء بنوك الوجبات المصفاة وتوليد خطة 7 أيام
-                buildFilteredMealPools(targetCal, dietStyle, conditions, excluded);
+                currentDietStyle = dietStyle;
+                currentTargetCal = targetCal;
+                buildFilteredMealPools(targetCal, dietStyle, planConditions, excluded);
                 initSevenDayPlan();
                 renderDaysTabs();
                 renderSelectedDayMeals();
 
                 // 5. بناء قائمة البدائل الذكية المصفاة
-                renderExchangeList(excluded, conditions);
+                renderExchangeList(excluded, planConditions);
 
                 // 6. بناء التوجيهات السريرية والتحاليل المقترحة
                 const advicePlainList = buildClinicalAdvice({
-                    bmi, goal, conditions, medsAndLabs, qMeals, qWater, qSleep, qCravings, qDrinks, dietStyle, waterLiters, waist, gender
+                    bmi, goal, conditions: planConditions, medsAndLabs, qMeals, qWater, qSleep, qCravings, qDrinks, dietStyle, waterLiters, waterCups, waist, gender,
+                    onHypoMeds, labResults: currentLabResults
                 });
+
+                // 7. الأقسام الجديدة: التحاليل، الأدوية، التقدم، الطباعة الكاملة، التسوق، QR
+                renderLabsSection(labRead, planConditions.length > conditions.length);
+                renderMedAlerts();
+                renderProgressSection();
+                const followUpDate = getFollowUpDate();
+                document.getElementById('followUpDateText').textContent = formatDateAr(followUpDate);
+                document.querySelectorAll('.followUpDaysText').forEach(el => el.textContent = CLINIC_CONFIG.followUpDays);
+                document.getElementById('btnSendPatient').classList.toggle('hidden', formMode !== 'clinic');
 
                 // تاريخ الطباعة
                 const nowDate = new Date().toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -1619,8 +1891,18 @@
                     excludedNames: Array.from(document.querySelectorAll('.excl-item:checked')).map(c => c.parentElement.textContent.trim()),
                     medsAndLabs,
                     styleLabel: styleLabelsMap[dietStyle],
+                    dietStyle,
+                    goalText: document.querySelector('input[name="goal"]:checked').parentElement.textContent.trim(),
+                    waterCups,
+                    followUpDate,
                     advicePlainList
                 };
+
+                // حفظ القياس بسجل المراجع على هذا الجهاز + تجهيز التحدي و QR
+                saveHistoryEntry({ weight, waist, bodyFat });
+                saveDraft();
+                renderReportQr();
+                initChallenge();
 
                 // حفظ بيانات المراجع في سجل العيادة (Google Sheets) فقط إذا وافق
                 if (document.getElementById('consentSave').checked) {
@@ -1643,7 +1925,9 @@
                         customExcluded,
                         dietStyle: styleLabelsMap[dietStyle],
                         bmi: bmiFixed,
-                        targetCal
+                        targetCal,
+                        labs: currentLabResults.map(r => `${r.short}: ${r.value} (${r.label})`).join('، '),
+                        prevWeight: currentProgress ? currentProgress.prevWeight : ''
                     });
                 }
 
@@ -1687,145 +1971,109 @@
 
             const meatGrams = isLowCal ? '130 غم' : (isHighCal ? '200 غم' : '160 غم');
 
-            // قاعدة بيانات شاملة للوجبات مع وسوم التصفية (tags)
+            // عدد التمرات عند كسر الصيام برمضان
+            const datesText = isLowCarb ? 'حبة تمر واحدة' : '2–3 حبات تمر';
+
+            // قاعدة بيانات شاملة للوجبات مع وسوم التصفية (tags) ومكونات قائمة التسوق (shop)
             const allMeals = {
                 breakfast: [
-                    {
-                        text: `2 بيضة مسلوقة + ${breadPortion} + خيار وطماطم وجرجير + 5 حبات زيتون + شاي بدون سكر`,
-                        tags: ['eggs', 'gluten', 'nightshades']
-                    },
-                    {
-                        text: `أومليت (2 بيضة مع فطر وبقدونس بملعقة صغيرة زيت زيتون) + ${breadPortion} + شاي أعشاب`,
-                        tags: ['eggs', 'gluten']
-                    },
-                    {
-                        text: `قطعة جبن أبيض قليل الدسم والملح (60 غم) + ${breadPortion} + خيار ونعناع + 3 حبات جوز`,
-                        tags: ['dairy', 'gluten', 'nuts']
-                    },
-                    {
-                        text: `4 ملاعق لبنة قليلة الدسم مع رشة زعتر وزيت زيتون + ${breadPortion} + خضار ورقية`,
-                        tags: ['dairy', 'gluten']
-                    },
-                    {
-                        text: `5 ملاعق حمص مسلوق أو باقلاء مدمسة بالليمون والكمون + ${breadPortion} + جرجير وخيار`,
-                        tags: ['legumes', 'gluten', 'ibs']
-                    },
-                    {
-                        text: `4 ملاعق شوفان مطبوخ بالماء أو حليب خالي الدسم + رشة دارسين + نصف تفاحة + 5 حبات لوز`,
-                        tags: ['dairy', 'nuts', 'gluten', 'lowcarb_avoid']
-                    },
-                    {
-                        text: `100 غم صدر دجاج مشوي شرائح + حمص بطحينة (ملعقتان) + سلطة خيار وخس + شاي أخضر`,
-                        tags: ['chicken', 'legumes']
-                    },
-                    {
-                        text: `علبة تونة مصفاة من الزيت (100 غم) مع ليمون وبقدونس + ${breadPortion} + خيار وجرجير`,
-                        tags: ['fish', 'gluten']
-                    }
+                    { text: `2 بيضة مسلوقة + ${breadPortion} + خيار وطماطم وجرجير + 5 حبات زيتون + شاي بدون سكر`,
+                      tags: ['eggs', 'gluten', 'nightshades'], shop: ['بيض', 'خبز أسمر / شعير', 'خيار', 'طماطم', 'جرجير', 'زيتون'] },
+                    { text: `أومليت (2 بيضة مع فطر وبقدونس بملعقة صغيرة زيت زيتون) + ${breadPortion} + شاي أعشاب`,
+                      tags: ['eggs', 'gluten'], shop: ['بيض', 'فطر', 'بقدونس', 'زيت زيتون', 'خبز أسمر / شعير', 'شاي أعشاب (بابونج/نعناع)'] },
+                    { text: `قطعة جبن أبيض قليل الدسم والملح (60 غم) + ${breadPortion} + خيار ونعناع + 3 حبات جوز`,
+                      tags: ['dairy', 'gluten', 'nuts'], shop: ['جبن أبيض قليل الدسم والملح', 'خبز أسمر / شعير', 'خيار', 'نعناع', 'جوز'] },
+                    { text: `4 ملاعق لبنة قليلة الدسم مع رشة زعتر وزيت زيتون + ${breadPortion} + خضار ورقية`,
+                      tags: ['dairy', 'gluten'], shop: ['لبنة قليلة الدسم', 'زعتر', 'زيت زيتون', 'خبز أسمر / شعير', 'خس', 'جرجير'] },
+                    { text: `5 ملاعق حمص مسلوق أو باقلاء مدمسة بالليمون والكمون + ${breadPortion} + جرجير وخيار`,
+                      tags: ['legumes', 'gluten', 'ibs'], shop: ['حمص أو باقلاء (فول)', 'ليمون', 'كمون', 'خبز أسمر / شعير', 'جرجير', 'خيار'] },
+                    { text: `4 ملاعق شوفان مطبوخ بالماء أو حليب خالي الدسم + رشة دارسين + نصف تفاحة + 5 حبات لوز`,
+                      tags: ['dairy', 'nuts', 'gluten', 'lowcarb_avoid'], shop: ['شوفان', 'حليب خالي الدسم', 'دارسين (قرفة)', 'تفاح أو كمثرى', 'لوز'] },
+                    { text: `100 غم صدر دجاج مشوي شرائح + حمص بطحينة (ملعقتان) + سلطة خيار وخس + شاي أخضر`,
+                      tags: ['chicken', 'legumes'], shop: ['صدر دجاج', 'حمص أو باقلاء (فول)', 'طحينة (راشي)', 'خيار', 'خس', 'شاي أخضر'] },
+                    { text: `علبة تونة مصفاة من الزيت (100 غم) مع ليمون وبقدونس + ${breadPortion} + خيار وجرجير`,
+                      tags: ['fish', 'gluten'], shop: ['تونة معلبة', 'ليمون', 'بقدونس', 'خبز أسمر / شعير', 'خيار', 'جرجير'] }
                 ],
                 snack1: [
-                    {
-                        text: `حبة تفاح أخضر أو كمثرى + 7 حبات لوز نيء غير مملح`,
-                        tags: ['nuts']
-                    },
-                    {
-                        text: `كوب زبادي (روبة) قليل الدسم + ملعقة بذور الشيا أو الكتان`,
-                        tags: ['dairy']
-                    },
-                    {
-                        text: `برتقالة متوسطة أو كيوي عدد 2 + كوب شاي أخضر بالليمون`,
-                        tags: ['gerd']
-                    },
-                    {
-                        text: `3 حبات تمر + 3 حبات جوز (عين الجمل) + قهوة عربية أو أمريكانو بدون سكر`,
-                        tags: ['nuts', 'diabetes_avoid']
-                    },
-                    {
-                        text: `خيار وجزر مقطع شرائح مع ملعقتين حمص بطحينة بيتي`,
-                        tags: ['legumes']
-                    }
+                    { text: `حبة تفاح أخضر أو كمثرى + 7 حبات لوز نيء غير مملح`,
+                      tags: ['nuts'], shop: ['تفاح أو كمثرى', 'لوز'] },
+                    { text: `كوب زبادي (روبة) قليل الدسم + ملعقة بذور الشيا أو الكتان`,
+                      tags: ['dairy'], shop: ['زبادي (روبة) قليل الدسم', 'بذور الشيا أو الكتان'] },
+                    { text: `برتقالة متوسطة أو كيوي عدد 2 + كوب شاي أخضر بالليمون`,
+                      tags: ['gerd'], shop: ['برتقال أو كيوي', 'شاي أخضر', 'ليمون'] },
+                    { text: `3 حبات تمر + 3 حبات جوز (عين الجمل) + قهوة عربية أو أمريكانو بدون سكر`,
+                      tags: ['nuts', 'diabetes_avoid'], shop: ['تمر', 'جوز', 'قهوة'] },
+                    { text: `خيار وجزر مقطع شرائح مع ملعقتين حمص بطحينة بيتي`,
+                      tags: ['legumes'], shop: ['خيار', 'جزر', 'حمص أو باقلاء (فول)', 'طحينة (راشي)'] }
                 ],
                 lunch: [
-                    {
-                        text: `${meatGrams} صدر دجاج مشوي بالفرن بالبهارات والليمون + ${ricePortion} + طبق سلطة خضراء كبير`,
-                        tags: ['chicken']
-                    },
-                    {
-                        text: `${meatGrams} سمك مسكوف أو مشوي بالفرن + ${ricePortion} + سلطة جرجير وبصل وليمون`,
-                        tags: ['fish', 'gout_limit']
-                    },
-                    {
-                        text: `${meatGrams} لحم عجل أو غنم هبر مشوي (تكة أو كباب بيتي مشوي) + ${ricePortion} + تبولة أو سلطة خضراء`,
-                        tags: ['redmeat', 'gout_limit', 'gluten', 'nightshades']
-                    },
-                    {
-                        text: `مرق فاصوليا خضراء أو كوسا (شجر) مطبوخة بملعقة زيت زيتون مع ${meatGrams} دجاج + ${ricePortion}`,
-                        tags: ['chicken']
-                    },
-                    {
-                        text: `مرق بامية صحية مع ${meatGrams} لحم هبر بدون دهن + ${ricePortion} + كوب لبن (شنينة) قليل الدسم`,
-                        tags: ['redmeat', 'dairy', 'nightshades']
-                    },
-                    {
-                        text: `طبق مجدرة (عدس مع برغل أو أرز بني 8 ملاعق) + سلطة خيار باللبن (جاجيك)`,
-                        tags: ['legumes', 'dairy', 'ibs', 'gluten']
-                    },
-                    {
-                        text: `كفتة دجاج مشوية بالفرن مع خضار (كوسا، فلفل، بصل) + ${ricePortion} + سلطة خضراء`,
-                        tags: ['chicken', 'nightshades']
-                    },
-                    {
-                        text: `مرق سبزي أو سبانغ صحي مع ${meatGrams} صدر دجاج + ${ricePortion} + فجل وجرجير`,
-                        tags: ['chicken']
-                    }
+                    { text: `${meatGrams} صدر دجاج مشوي بالفرن بالبهارات والليمون + ${ricePortion} + طبق سلطة خضراء كبير`,
+                      tags: ['chicken'], shop: ['صدر دجاج', 'ليمون', 'بهارات', 'تمن (أرز)', 'خس', 'خيار'] },
+                    { text: `${meatGrams} سمك مسكوف أو مشوي بالفرن + ${ricePortion} + سلطة جرجير وبصل وليمون`,
+                      tags: ['fish', 'gout_limit'], shop: ['سمك', 'تمن (أرز)', 'جرجير', 'بصل', 'ليمون'] },
+                    { text: `${meatGrams} لحم عجل أو غنم هبر مشوي (تكة أو كباب بيتي مشوي) + ${ricePortion} + تبولة أو سلطة خضراء`,
+                      tags: ['redmeat', 'gout_limit', 'gluten', 'nightshades'], shop: ['لحم هبر (عجل أو غنم)', 'تمن (أرز)', 'برغل', 'بقدونس', 'طماطم'] },
+                    { text: `مرق فاصوليا خضراء أو كوسا (شجر) مطبوخة بملعقة زيت زيتون مع ${meatGrams} دجاج + ${ricePortion}`,
+                      tags: ['chicken'], shop: ['فاصوليا خضراء أو كوسا', 'زيت زيتون', 'صدر دجاج', 'تمن (أرز)'] },
+                    { text: `مرق بامية صحية مع ${meatGrams} لحم هبر بدون دهن + ${ricePortion} + كوب لبن (شنينة) قليل الدسم`,
+                      tags: ['redmeat', 'dairy', 'nightshades'], shop: ['بامية', 'لحم هبر (عجل أو غنم)', 'طماطم', 'تمن (أرز)', 'لبن (شنينة) قليل الدسم'] },
+                    { text: `طبق مجدرة (عدس مع برغل أو أرز بني 8 ملاعق) + سلطة خيار باللبن (جاجيك)`,
+                      tags: ['legumes', 'dairy', 'ibs', 'gluten'], shop: ['عدس', 'برغل', 'خيار', 'زبادي (روبة) قليل الدسم'] },
+                    { text: `كفتة دجاج مشوية بالفرن مع خضار (كوسا، فلفل، بصل) + ${ricePortion} + سلطة خضراء`,
+                      tags: ['chicken', 'nightshades'], shop: ['لحم دجاج مفروم', 'كوسا', 'فلفل', 'بصل', 'تمن (أرز)', 'خس'] },
+                    { text: `مرق سبزي أو سبانغ صحي مع ${meatGrams} صدر دجاج + ${ricePortion} + فجل وجرجير`,
+                      tags: ['chicken'], shop: ['سبانغ أو خضار سبزي', 'صدر دجاج', 'تمن (أرز)', 'فجل', 'جرجير'] }
                 ],
                 snack2: [
-                    {
-                        text: `كوب شاي دارسين (قرفة) أو زنجبيل بدون سكر + حفنة فراولة أو رمان (نصف كوب)`,
-                        tags: []
-                    },
-                    {
-                        text: `مكعب شوكولاتة داكنة (70% كاكاو فأكثر - 20 غم) + قهوة سادة بدون سكر`,
-                        tags: ['gerd']
-                    },
-                    {
-                        text: `كوب لبن (شنينة) قليل الدسم بالنعناع المجفف + 5 حبات فستق حلبي نيء`,
-                        tags: ['dairy', 'nuts']
-                    },
-                    {
-                        text: `نصف كوب حمص مسلوق متبل بالكمون والليمون`,
-                        tags: ['legumes', 'ibs']
-                    },
-                    {
-                        text: `حبة خيار + قطعة جبن قريش أو أبيض قليل الدسم (40 غم) + شاي أعشاب`,
-                        tags: ['dairy']
-                    }
+                    { text: `كوب شاي دارسين (قرفة) أو زنجبيل بدون سكر + حفنة فراولة أو رمان (نصف كوب)`,
+                      tags: [], shop: ['دارسين (قرفة)', 'زنجبيل', 'فراولة أو رمان'] },
+                    { text: `مكعب شوكولاتة داكنة (70% كاكاو فأكثر - 20 غم) + قهوة سادة بدون سكر`,
+                      tags: ['gerd'], shop: ['شوكولاتة داكنة 70%', 'قهوة'] },
+                    { text: `كوب لبن (شنينة) قليل الدسم بالنعناع المجفف + 5 حبات فستق حلبي نيء`,
+                      tags: ['dairy', 'nuts'], shop: ['لبن (شنينة) قليل الدسم', 'نعناع', 'فستق حلبي'] },
+                    { text: `نصف كوب حمص مسلوق متبل بالكمون والليمون`,
+                      tags: ['legumes', 'ibs'], shop: ['حمص أو باقلاء (فول)', 'كمون', 'ليمون'] },
+                    { text: `حبة خيار + قطعة جبن قريش أو أبيض قليل الدسم (40 غم) + شاي أعشاب`,
+                      tags: ['dairy'], shop: ['خيار', 'جبن أبيض قليل الدسم والملح', 'شاي أعشاب (بابونج/نعناع)'] }
                 ],
                 dinner: [
-                    {
-                        text: `علبة تونة مصفاة من الزيت مع ليمون وخس وخيار (يفضل بدون خبز أو ربع رغيف أسمر)`,
-                        tags: ['fish', 'gluten']
-                    },
-                    {
-                        text: `2 بيضة مسلوقة + طبق سلطة خضراء كبير بملعقة زيت زيتون + كوب شاي بابونج`,
-                        tags: ['eggs']
-                    },
-                    {
-                        text: `طبق شوربة عدس خفيفة بدون دهن (كوب كبير) + سلطة خضراء`,
-                        tags: ['legumes', 'ibs', 'gout_limit']
-                    },
-                    {
-                        text: `120 غم صدر دجاج مشوي أو مسلوق مقطع فوق سلطة سيزر صحية (خس، خيار، ليمون، زيت زيتون)`,
-                        tags: ['chicken']
-                    },
-                    {
-                        text: `علبة زبادي (روبة) مع خيار ونعناع + 2 شريحة توست أسمر أو شوفان`,
-                        tags: ['dairy', 'gluten']
-                    },
-                    {
-                        text: `طبق شوربة خضار مشكلة (كوسا، جزر، بروكلي، كرفس) + 100 غم لحم مفروم هبر مشوي`,
-                        tags: ['redmeat', 'gout_limit']
-                    }
+                    { text: `علبة تونة مصفاة من الزيت مع ليمون وخس وخيار (يفضل بدون خبز أو ربع رغيف أسمر)`,
+                      tags: ['fish', 'gluten'], shop: ['تونة معلبة', 'ليمون', 'خس', 'خيار'] },
+                    { text: `2 بيضة مسلوقة + طبق سلطة خضراء كبير بملعقة زيت زيتون + كوب شاي بابونج`,
+                      tags: ['eggs'], shop: ['بيض', 'خس', 'خيار', 'زيت زيتون', 'شاي أعشاب (بابونج/نعناع)'] },
+                    { text: `طبق شوربة عدس خفيفة بدون دهن (كوب كبير) + سلطة خضراء`,
+                      tags: ['legumes', 'ibs', 'gout_limit'], shop: ['عدس', 'بصل', 'خس', 'خيار'] },
+                    { text: `120 غم صدر دجاج مشوي أو مسلوق مقطع فوق سلطة سيزر صحية (خس، خيار، ليمون، زيت زيتون)`,
+                      tags: ['chicken'], shop: ['صدر دجاج', 'خس', 'خيار', 'ليمون', 'زيت زيتون'] },
+                    { text: `علبة زبادي (روبة) مع خيار ونعناع + 2 شريحة توست أسمر أو شوفان`,
+                      tags: ['dairy', 'gluten'], shop: ['زبادي (روبة) قليل الدسم', 'خيار', 'نعناع', 'توست أسمر'] },
+                    { text: `طبق شوربة خضار مشكلة (كوسا، جزر، بروكلي، كرفس) + 100 غم لحم مفروم هبر مشوي`,
+                      tags: ['redmeat', 'gout_limit'], shop: ['كوسا', 'جزر', 'بروكلي', 'كرفس', 'لحم مفروم هبر'] }
+                ],
+                // ===== وجبات رمضان =====
+                iftar: [
+                    { text: `كوب ماء + ${datesText} + كوب شوربة عدس خفيفة بدون دهن`,
+                      tags: ['legumes', 'ibs', 'gout_limit'], shop: ['تمر', 'عدس', 'بصل', 'جزر'] },
+                    { text: `كوب ماء + ${datesText} + كوب شوربة خضار (جزر، كوسا، كرفس) بدون شعرية أو دهن`,
+                      tags: [], shop: ['تمر', 'جزر', 'كوسا', 'كرفس'] },
+                    { text: `كوب ماء + ${datesText} + كوب لبن (شنينة) قليل الدسم`,
+                      tags: ['dairy'], shop: ['تمر', 'لبن (شنينة) قليل الدسم'] },
+                    { text: `كوب ماء + ${datesText} + كوب شوربة دجاج بالخضار (بدون كريمة أو شعرية)`,
+                      tags: ['chicken'], shop: ['تمر', 'صدر دجاج', 'جزر', 'كرفس'] }
+                ],
+                suhoor: [
+                    { text: `2 بيضة مسلوقة + ${breadPortion} + خيار وخس + كوب لبن قليل الدسم (يقلل العطش)`,
+                      tags: ['eggs', 'gluten', 'dairy'], shop: ['بيض', 'خبز أسمر / شعير', 'خيار', 'خس', 'لبن (شنينة) قليل الدسم'] },
+                    { text: `5 ملاعق باقلاء (فول) مدمسة بزيت الزيتون والكمون + ${breadPortion} + خيار وبقدونس`,
+                      tags: ['legumes', 'gluten', 'ibs'], shop: ['حمص أو باقلاء (فول)', 'زيت زيتون', 'كمون', 'خبز أسمر / شعير', 'خيار', 'بقدونس'] },
+                    { text: `4 ملاعق شوفان بالحليب الخالي الدسم + ملعقة بذور الشيا + نصف موزة + 5 حبات لوز`,
+                      tags: ['dairy', 'nuts', 'gluten', 'lowcarb_avoid'], shop: ['شوفان', 'حليب خالي الدسم', 'بذور الشيا أو الكتان', 'موز', 'لوز'] },
+                    { text: `4 ملاعق لبنة قليلة الدسم بزيت الزيتون + ${breadPortion} + خيار ونعناع + 5 حبات زيتون`,
+                      tags: ['dairy', 'gluten'], shop: ['لبنة قليلة الدسم', 'زيت زيتون', 'خبز أسمر / شعير', 'خيار', 'نعناع', 'زيتون'] },
+                    { text: `علبة زبادي (روبة) + 60 غم جبن أبيض قليل الملح + ${breadPortion} + خيار`,
+                      tags: ['dairy', 'gluten'], shop: ['زبادي (روبة) قليل الدسم', 'جبن أبيض قليل الدسم والملح', 'خبز أسمر / شعير', 'خيار'] },
+                    { text: `أومليت بيضتين بالخضار (فلفل، بصل، سبانغ) + ${breadPortion} + كوب ماء`,
+                      tags: ['eggs', 'gluten', 'nightshades'], shop: ['بيض', 'فلفل', 'بصل', 'سبانغ أو خضار سبزي', 'خبز أسمر / شعير'] }
                 ]
             };
 
@@ -1838,6 +2086,10 @@
                 }
                 // فحص التوافق مع الأمراض
                 if ((conditions.includes('diabetes') || conditions.includes('insulin_res') || conditions.includes('pcos')) && meal.tags.includes('diabetes_avoid')) {
+                    return false;
+                }
+                // الدهون الثلاثية المرتفعة بالتحاليل: نبعد السكريات المركزة
+                if (conditions.includes('lab_tg') && meal.tags.includes('diabetes_avoid')) {
                     return false;
                 }
                 if (isLowCarb && meal.tags.includes('lowcarb_avoid')) {
@@ -1855,19 +2107,23 @@
                 return true;
             }
 
+            // خيارات احتياطية آمنة 100% في حال استبعد المريض أغلب الأصناف
+            const fallbacks = {
+                breakfast: { text: `خضار طازجة متنوعة + زيتون + بطاطا مسلوقة صغيرة + شاي أعشاب`, tags: [], shop: ['خضار مشكلة', 'زيتون', 'بطاطا', 'شاي أعشاب (بابونج/نعناع)'] },
+                snack1: { text: `حبة فاكهة موسمية طازجة + كوب ماء أو شاي أخضر`, tags: [], shop: ['فاكهة موسمية', 'شاي أخضر'] },
+                lunch: { text: `طبق خضار سوتيه مطبوخ بزيت الزيتون + ${ricePortion} + سلطة خضراء كبيرة`, tags: [], shop: ['خضار مشكلة', 'زيت زيتون', 'تمن (أرز)', 'خس'] },
+                snack2: { text: `كوب شاي أعشاب (بابونج أو نعناع) + حبة فاكهة`, tags: [], shop: ['شاي أعشاب (بابونج/نعناع)', 'فاكهة موسمية'] },
+                dinner: { text: `طبق شوربة خضار خفيفة + سلطة خضراء بزيت الزيتون`, tags: [], shop: ['خضار مشكلة', 'خس', 'زيت زيتون'] },
+                iftar: { text: `كوب ماء + ${datesText} + كوب شوربة خضار خفيفة`, tags: [], shop: ['تمر', 'خضار مشكلة'] },
+                suhoor: { text: `خضار طازجة + زيتون + بطاطا مسلوقة صغيرة + كوب ماء`, tags: [], shop: ['خضار مشكلة', 'زيتون', 'بطاطا'] }
+            };
+
             // تصفية كل قائمة مع وجود خيار احتياطي آمن دائماً
             mealPools = {};
-            for (const slot of ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner']) {
+            for (const slot of Object.keys(allMeals)) {
                 let filtered = allMeals[slot].filter(isMealAllowed);
-                if (filtered.length === 0) {
-                    // خيار احتياطي آمن 100% في حال استبعد المريض أغلب الأصناف
-                    if (slot === 'breakfast') filtered = [{ text: `خضار طازجة متنوعة + زيتون + بطاطا مسلوقة صغيرة + شاي أعشاب`, tags: [] }];
-                    if (slot === 'snack1') filtered = [{ text: `حبة فاكهة موسمية طازجة + كوب ماء أو شاي أخضر`, tags: [] }];
-                    if (slot === 'lunch') filtered = [{ text: `طبق خضار سوتيه مطبوخ بزيت الزيتون + ${ricePortion} + سلطة خضراء كبيرة`, tags: [] }];
-                    if (slot === 'snack2') filtered = [{ text: `كوب شاي أعشاب (بابونج أو نعناع) + حبة فاكهة`, tags: [] }];
-                    if (slot === 'dinner') filtered = [{ text: `طبق شوربة خضار خفيفة + سلطة خضراء بزيت الزيتون`, tags: [] }];
-                }
-                if (filtered.some(m => hitsCustom(m.text))) filtered = [{ text: 'تُحدَّد هذه الوجبة مع الدكتور بسبب كثرة الأطعمة المستبعدة', tags: [] }];
+                if (filtered.length === 0) filtered = [fallbacks[slot]];
+                if (filtered.some(m => hitsCustom(m.text))) filtered = [{ text: 'تُحدَّد هذه الوجبة مع الدكتور بسبب كثرة الأطعمة المستبعدة', tags: [], shop: [] }];
                 mealPools[slot] = filtered;
             }
 
@@ -1889,17 +2145,42 @@
             }
         }
 
+        // =================================================================
+        // فترات الوجبات حسب النمط (عادي / صيام متقطع / رمضان) مع حصة كل وجبة من السعرات
+        // =================================================================
+        function getSlots(style) {
+            if (style === 'ramadan') {
+                return [
+                    { key: 'iftar', title: '🌙 كسر الصيام', time: 'عند أذان المغرب', badgeColor: 'bg-amber-100 text-amber-800', pct: 0.12 },
+                    { key: 'lunch', title: '🍲 الفطور الرئيسي', time: 'بعد صلاة المغرب', badgeColor: 'bg-navy-100 text-navy-800', pct: 0.40 },
+                    { key: 'snack2', title: '🍵 سناك بعد التراويح', time: '9:30 – 10:30 مساءً', badgeColor: 'bg-tealMed-100 text-tealMed-800', pct: 0.15 },
+                    { key: 'suhoor', title: '🌅 السحور', time: 'قبل الفجر بساعة', badgeColor: 'bg-indigo-100 text-indigo-800', pct: 0.33 }
+                ];
+            }
+            const isIF = style === 'if168';
+            return [
+                { key: 'breakfast', title: isIF ? '☀️ الوجبة الأولى (كسر الصيام)' : '☀️ وجبة الإفطار (الريوك)', time: isIF ? '12:00 ظهراً' : '7:30 – 9:30 صباحاً', badgeColor: 'bg-amber-100 text-amber-800', pct: 0.25 },
+                { key: 'snack1', title: '🍏 سناك الصباح / الظهيرة', time: isIF ? '3:00 عصراً' : '11:30 ظهراً', badgeColor: 'bg-emerald-100 text-emerald-800', pct: 0.10 },
+                { key: 'lunch', title: '🍲 وجبة الغداء الرئيسية', time: isIF ? '5:00 عصراً' : '2:00 – 3:30 ظهراً', badgeColor: 'bg-navy-100 text-navy-800', pct: 0.35 },
+                { key: 'snack2', title: '🍵 سناك العصر', time: isIF ? '6:30 مساءً' : '5:30 مساءً', badgeColor: 'bg-tealMed-100 text-tealMed-800', pct: 0.10 },
+                { key: 'dinner', title: isIF ? '🌙 الوجبة الأخيرة (بداية الصيام)' : '🌙 وجبة العشاء الخفيفة', time: isIF ? '8:00 مساءً (ثم صيام 16 ساعة)' : '7:30 – 8:30 مساءً', badgeColor: 'bg-indigo-100 text-indigo-800', pct: 0.20 }
+            ];
+        }
+
+        // حصة الوجبة من السعرات اليومية (مقربة لأقرب 10)
+        function slotCalories(slot) {
+            return Math.round((currentTargetCal * slot.pct) / 10) * 10;
+        }
+
         // تهيئة خطة 7 أيام مختلفة ومتنوعة
         function initSevenDayPlan() {
             weeklyPlanData = [];
             for (let day = 0; day < 7; day++) {
-                weeklyPlanData.push({
-                    breakfast: day % mealPools.breakfast.length,
-                    snack1: day % mealPools.snack1.length,
-                    lunch: day % mealPools.lunch.length,
-                    snack2: day % mealPools.snack2.length,
-                    dinner: day % mealPools.dinner.length
-                });
+                const dayPlan = {};
+                for (const key of Object.keys(mealPools)) {
+                    dayPlan[key] = day % mealPools[key].length;
+                }
+                weeklyPlanData.push(dayPlan);
             }
             selectedDayIndex = 0;
         }
@@ -1938,48 +2219,14 @@
             }
             weeklyPlanData[selectedDayIndex][slot] = (weeklyPlanData[selectedDayIndex][slot] + 1) % poolLen;
             renderSelectedDayMeals();
-            showToast('تم تبديل الوجبة ببديل آخر', '🔄');
+            showToast('تم تبديل الوجبة، وتحدّثت قائمة التسوق والطباعة', '🔄');
         }
 
-        // عرض الوجبات الخمس لليوم المختار
+        // عرض وجبات اليوم المختار (ويحدّث الجدول المطبوع وقائمة التسوق معه)
         function renderSelectedDayMeals() {
             document.getElementById('currentDayTitle').textContent = DAY_NAMES[selectedDayIndex];
             const dayData = weeklyPlanData[selectedDayIndex];
-            const dietStyle = document.querySelector('input[name="dietStyle"]:checked').value;
-            const isIF = dietStyle === 'if168';
-
-            const slotsMeta = [
-                {
-                    key: 'breakfast',
-                    title: isIF ? '☀️ الوجبة الأولى (كسر الصيام)' : '☀️ وجبة الإفطار (الريوك)',
-                    time: isIF ? '12:00 ظهراً' : '7:30 – 9:30 صباحاً',
-                    badgeColor: 'bg-amber-100 text-amber-800'
-                },
-                {
-                    key: 'snack1',
-                    title: '🍏 سناك الصباح / الظهيرة',
-                    time: isIF ? '3:00 عصراً' : '11:30 ظهراً',
-                    badgeColor: 'bg-emerald-100 text-emerald-800'
-                },
-                {
-                    key: 'lunch',
-                    title: '🍲 وجبة الغداء الرئيسية',
-                    time: isIF ? '5:00 عصراً' : '2:00 – 3:30 ظهراً',
-                    badgeColor: 'bg-navy-100 text-navy-800'
-                },
-                {
-                    key: 'snack2',
-                    title: '🍵 سناك العصر',
-                    time: isIF ? '6:30 مساءً' : '5:30 مساءً',
-                    badgeColor: 'bg-tealMed-100 text-tealMed-800'
-                },
-                {
-                    key: 'dinner',
-                    title: isIF ? '🌙 الوجبة الأخيرة (بداية الصيام)' : '🌙 وجبة العشاء الخفيفة',
-                    time: isIF ? '8:00 مساءً (ثم صيام 16 ساعة)' : '7:30 – 8:30 مساءً',
-                    badgeColor: 'bg-indigo-100 text-indigo-800'
-                }
-            ];
+            const slotsMeta = getSlots(currentDietStyle);
 
             const listContainer = document.getElementById('dailyMealsList');
             listContainer.innerHTML = slotsMeta.map(slot => {
@@ -1990,6 +2237,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-black text-navy-800 text-sm sm:text-base">${slot.title}</span>
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg ${slot.badgeColor}">${slot.time}</span>
+                                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600">🔥 ≈ ${slotCalories(slot)} سعرة</span>
                             </div>
                             <p class="text-slate-700 text-sm font-semibold leading-relaxed">${mealObj.text}</p>
                         </div>
@@ -2000,6 +2248,105 @@
                     </div>
                 `;
             }).join('');
+
+            renderPrintWeek();
+            renderShoppingList();
+        }
+
+        // الجدول الأسبوعي الكامل للطباعة (7 أيام)
+        function renderPrintWeek() {
+            const slots = getSlots(currentDietStyle);
+            const html = weeklyPlanData.map((dayData, idx) => `
+                <div class="print-day">
+                    <h5>${DAY_NAMES[idx]}</h5>
+                    ${slots.map(s => `<p><strong>${s.title} (${s.time} • ≈ ${slotCalories(s)} سعرة):</strong> ${mealPools[s.key][dayData[s.key]].text}</p>`).join('')}
+                </div>
+            `).join('');
+            document.getElementById('printWeekPlan').innerHTML = `
+                <p style="font-weight:900;margin:4px 0 8px 0;">📅 الجدول الأسبوعي الكامل (7 أيام)</p>
+                ${html}
+            `;
+        }
+
+        // نص الجدول الأسبوعي للواتساب والنسخ
+        function buildPlanText() {
+            const slots = getSlots(currentDietStyle);
+            return weeklyPlanData.map((dayData, idx) => {
+                const lines = slots.map(s => `${s.title}: ${mealPools[s.key][dayData[s.key]].text}`);
+                return `*${DAY_NAMES[idx]}:*\n${lines.join('\n')}`;
+            }).join('\n\n');
+        }
+
+        // =================================================================
+        // قائمة التسوق الأسبوعية
+        // =================================================================
+        const SHOP_CATS = {
+            p: '🥩 لحوم وبيض وسمك', d: '🥛 ألبان', c: '🌾 خبز ونشويات', l: '🫘 بقوليات',
+            v: '🥬 خضار', f: '🍎 فواكه وتمر', n: '🥜 مكسرات وبذور', o: '🫒 زيوت وزيتون', x: '🧂 مشروبات وبهارات'
+        };
+        const SHOP_ITEM_CAT = {
+            'بيض': 'p', 'صدر دجاج': 'p', 'لحم دجاج مفروم': 'p', 'سمك': 'p', 'تونة معلبة': 'p', 'لحم هبر (عجل أو غنم)': 'p', 'لحم مفروم هبر': 'p',
+            'جبن أبيض قليل الدسم والملح': 'd', 'لبنة قليلة الدسم': 'd', 'زبادي (روبة) قليل الدسم': 'd', 'لبن (شنينة) قليل الدسم': 'd', 'حليب خالي الدسم': 'd',
+            'خبز أسمر / شعير': 'c', 'تمن (أرز)': 'c', 'شوفان': 'c', 'برغل': 'c', 'توست أسمر': 'c', 'بطاطا': 'c',
+            'حمص أو باقلاء (فول)': 'l', 'عدس': 'l',
+            'خيار': 'v', 'طماطم': 'v', 'خس': 'v', 'جرجير': 'v', 'بقدونس': 'v', 'نعناع': 'v', 'فطر': 'v', 'كوسا': 'v', 'فاصوليا خضراء أو كوسا': 'v',
+            'بامية': 'v', 'سبانغ أو خضار سبزي': 'v', 'فجل': 'v', 'بصل': 'v', 'فلفل': 'v', 'جزر': 'v', 'بروكلي': 'v', 'كرفس': 'v', 'ليمون': 'v', 'خضار مشكلة': 'v',
+            'تفاح أو كمثرى': 'f', 'برتقال أو كيوي': 'f', 'تمر': 'f', 'فراولة أو رمان': 'f', 'موز': 'f', 'فاكهة موسمية': 'f',
+            'لوز': 'n', 'جوز': 'n', 'فستق حلبي': 'n', 'بذور الشيا أو الكتان': 'n',
+            'زيت زيتون': 'o', 'زيتون': 'o', 'طحينة (راشي)': 'o'
+        };
+
+        function getShoppingGroups() {
+            const counts = {};
+            const slots = getSlots(currentDietStyle);
+            weeklyPlanData.forEach(dayData => {
+                slots.forEach(s => {
+                    const meal = mealPools[s.key][dayData[s.key]];
+                    (meal.shop || []).forEach(item => { counts[item] = (counts[item] || 0) + 1; });
+                });
+            });
+            const groups = {};
+            Object.keys(counts).forEach(item => {
+                const cat = SHOP_ITEM_CAT[item] || 'x';
+                (groups[cat] = groups[cat] || []).push({ item, n: counts[item] });
+            });
+            Object.values(groups).forEach(list => list.sort((a, b) => b.n - a.n));
+            return Object.keys(SHOP_CATS).filter(c => groups[c]).map(c => ({ title: SHOP_CATS[c], items: groups[c] }));
+        }
+
+        function mealsCountAr(n) {
+            if (n === 1) return 'وجبة وحدة';
+            if (n === 2) return 'وجبتين';
+            return n <= 10 ? `${n} وجبات` : `${n} وجبة`;
+        }
+
+        function renderShoppingList() {
+            const groups = getShoppingGroups();
+            document.getElementById('shoppingListGrid').innerHTML = groups.map(g => `
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 print-card">
+                    <h4 class="font-black text-navy-800 mb-2">${g.title}</h4>
+                    <ul class="space-y-1">
+                        ${g.items.map(i => `<li class="flex items-center justify-between gap-2 font-semibold text-slate-700"><span>☐ ${i.item}</span><span class="text-[11px] font-extrabold text-tealMed-700 bg-tealMed-50 px-2 py-0.5 rounded-lg whitespace-nowrap">${mealsCountAr(i.n)}</span></li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        function buildShoppingText() {
+            const groups = getShoppingGroups();
+            const name = globalReportSummary ? globalReportSummary.patientName : '';
+            return `*🛒 قائمة التسوق للأسبوع – ${name}*\n_عيادة ${CLINIC_CONFIG.name}_\n\n` +
+                groups.map(g => `*${g.title}:*\n${g.items.map(i => `▫️ ${i.item} (${mealsCountAr(i.n)})`).join('\n')}`).join('\n\n');
+        }
+
+        function copyShoppingList() {
+            copyTextSafe(buildShoppingText(), 'تم نسخ قائمة التسوق');
+        }
+
+        function sendShoppingList() {
+            const phone = toIntlPhone(document.getElementById('patientPhone').value);
+            const base = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
+            openExternal(`${base}?text=${encodeURIComponent(buildShoppingText())}`);
         }
 
         // =================================================================
@@ -2051,7 +2398,7 @@
                 advice.push('🩺 <strong>قاعدة ترتيب الأكل لخفض الإنسولين:</strong> ابدأ وجبتك بالسلطة الخضراء أولاً، ثم البروتين، واجعل النشويات (الخبز أو التمن) في آخر الوجبة؛ هذا الترتيب يقلل ارتفاع السكر والإنسولين بعد الأكل بنسبة تصل إلى 40%.');
                 labs.push('السكر التراكمي (HbA1c)', 'فحص الإنسولين الصائم (HOMA-IR)');
             }
-            if (d.conditions.includes('diabetes')) {
+            if (d.conditions.includes('diabetes') || d.onHypoMeds) {
                 advice.unshift('⚠️ <strong>تنبيه مهم لمرضى السكري:</strong> إذا كنت تستخدم الإنسولين أو حبوباً تخفض السكر (مثل الكلايكلازايد أو الأماريل)، فلا تبدأ تقليل السعرات والنشويات قبل مراجعة الدكتور لتعديل الجرعة، لتجنب هبوط السكر. افحص السكر بانتظام خلال الأسبوع الأول.');
             }
 
@@ -2101,8 +2448,19 @@
                 advice.push('😴 <strong>تأثير السهر على الوزن:</strong> قلة النوم والسهر يرفعان هرمون الكورتيزول وهرمون الجوع (الجريلين) مما يوقف نزول الوزن. حاول النوم قبل الساعة 12 ليلاً.');
             }
 
-            // 10. الماء والنشاط الحركي
-            advice.push(`💧 <strong>خطة الترطيب والحركة:</strong> اشرب <strong>${d.waterLiters} لتر</strong> من الماء موزعة على مدار اليوم (كوبين قبل كل وجبة)، ومارس المشي السريع لمدة 30 دقيقة يومياً لتسريع حرق الدهون.`);
+            // 10. الماء والنشاط الحركي (ونصائح رمضان الخاصة)
+            if (d.dietStyle === 'ramadan') {
+                if (d.conditions.includes('diabetes') || d.onHypoMeds) {
+                    advice.unshift('⚠️ <strong>صيام مريض السكري:</strong> لازم تراجع طبيبك قبل رمضان بأسبوعين حتى يعدّل مواعيد وجرعات الأدوية. اكسر صيامك فوراً إذا نزل السكر تحت 70 أو صعد فوق 300، أو إذا حسيت برجفة وتعرّق ودوخة.');
+                }
+                advice.push('🌙 <strong>فطور رمضان الذكي:</strong> اكسر صيامك بالماء والتمر والشوربة، صلِّ المغرب، وبعدين كمّل الطبق الرئيسي. هذا الفاصل يعطي إشارة الشبع للمخ ويقلل الأكل الزايد.');
+                advice.push(`💧 <strong>الماء بين الفطور والسحور:</strong> اشرب <strong>${d.waterLiters} لتر (${d.waterCups} كوب)</strong> موزعة من الفطور للسحور، تقريباً كوب كل ساعة، مو دفعة وحدة. قلل الملح والمخللات والشاي الثقيل حتى ما تعطش بالنهار.`);
+                advice.push('🌅 <strong>السحور يشبعك لآخر النهار:</strong> أخّره لقبل الفجر بساعة، وخليه بيه بروتين وألياف (بيض، باقلاء، لبنة، شوفان) وكوب لبن، وابتعد عن المالح والحلو بالسحور.');
+                advice.push('🍯 <strong>حلويات رمضان:</strong> الزلابية والبقلاوة والكنافة: قطعة صغيرة مرتين بالأسبوع كحد أقصى، وبعد الفطور بساعتين، مو على معدة فارغة. والمقليات (السمبوسة والكبة المقلية) استبدلها بالمشوية بالفرن.');
+                advice.push('🚶 <strong>الحركة برمضان:</strong> مشي 30 دقيقة بعد التراويح، أو مشي خفيف قبل الفطور بنص ساعة.');
+            } else {
+                advice.push(`💧 <strong>خطة الترطيب والحركة:</strong> اشرب <strong>${d.waterLiters} لتر</strong> من الماء موزعة على مدار اليوم (كوبين قبل كل وجبة)، ومارس المشي السريع لمدة 30 دقيقة يومياً لتسريع حرق الدهون.`);
+            }
 
             // عرض النصائح في الواجهة
             document.getElementById('clinicalAdviceList').innerHTML = advice.map(item => `
@@ -2113,7 +2471,8 @@
 
             // عرض التحاليل المقترحة وتوصية العيادة
             const uniqueLabs = [...new Set(labs)];
-            const bodySculptNote = (d.bmi >= 27 || (!isNaN(d.waist) && d.waist > 90))
+            const waistRisk = !isNaN(d.waist) && d.waist >= (d.gender === 'male' ? 94 : 80);
+            const bodySculptNote = (d.bmi >= 27 || waistRisk)
                 ? ' كما نوصي بإجراء فحص مكونات الجسم <strong>(InBody)</strong> في العيادة لتحديد الدهون الحشوية ووضع خطة نحت القوام المناسبة.'
                 : '';
 
@@ -2143,6 +2502,7 @@
             document.getElementById('clinicalForm').reset();
             document.getElementById('condHealthy').checked = true;
             document.getElementById('exclNone').checked = true;
+            clearDraft();
             editInputsAgain();
             showToast('تم تصفير الحقول لاستقبال مراجع جديد', '✨');
         }
@@ -2168,30 +2528,89 @@ ${r.medsAndLabs ? `• *الأدوية/التحاليل:* ${r.medsAndLabs}\n` : 
 • *البروتين:* ${r.protGrams} غم | *الكارب:* ${r.carbGrams} غم | *الدهون:* ${r.fatGrams} غم
 • *احتياج الماء:* ${r.waterLiters} لتر يومياً
 
-*🩺 أهم التوصيات السريرية:*
-${r.advicePlainList.slice(0, 4).join('\n')}
+${buildExtraTextSections()}*🩺 أهم التوصيات السريرية:*
+${r.advicePlainList.slice(0, 5).join('\n')}
 
+*🍽️ البرنامج الغذائي (7 أيام):*
+${buildPlanText()}
+
+📅 *موعد المراجعة المقترح:* ${formatDateAr(r.followUpDate)}
 _⚠️ تقييم مبدئي آلي من بيانات المراجع، لا يغني عن الفحص الطبي._
 📞 للحجز والاستفسار: 07711211211`;
         }
 
-        function copyReportText() {
-            const text = buildFormattedTextReport();
-            if (!text) return;
-
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('تم نسخ التقرير السريري إلى الحافظة بنجاح', '✅');
-            } catch (err) {
-                showToast('تعذر النسخ التلقائي، يمكنك استخدام زر الطباعة أو الواتساب');
+        // أقسام إضافية بالنص: التقدم، التحاليل غير الطبيعية، تنبيهات الأدوية
+        function buildExtraTextSections() {
+            let out = '';
+            if (currentProgress && currentProgress.text) {
+                out += `*📈 التقدم منذ الزيارة السابقة:*\n${currentProgress.text}\n\n`;
             }
-            document.body.removeChild(textarea);
+            const abnormal = currentLabResults.filter(x => x.status !== 'ok');
+            if (abnormal.length) {
+                out += `*🔬 تحاليل تحتاج انتباه:*\n${abnormal.map(x => `• ${x.short}: ${x.value} ${x.unit} (${x.label})`).join('\n')}\n\n`;
+            }
+            if (currentMedAlerts.length) {
+                out += `*💊 تنبيهات الأدوية ويا الأكل:*\n${currentMedAlerts.map(a => `• ${a.title}: ${a.text}`).join('\n')}\n\n`;
+            }
+            return out;
+        }
+
+        // نسخ أي نص للحافظة (يدعم الموبايل والمتصفحات القديمة)
+        function copyTextSafe(text, okMsg) {
+            if (!text) return;
+            const fallback = () => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(okMsg, '✅');
+                } catch (err) {
+                    showToast('تعذر النسخ التلقائي، يمكنك استخدام زر الطباعة أو الواتساب');
+                }
+                document.body.removeChild(textarea);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast(okMsg, '✅')).catch(fallback);
+            } else {
+                fallback();
+            }
+        }
+
+        function copyReportText() {
+            copyTextSafe(buildFormattedTextReport(), 'تم نسخ التقرير والبرنامج كامل إلى الحافظة');
+        }
+
+        // تحويل رقم عراقي (077...) إلى صيغة واتساب الدولية (96477...)
+        function toIntlPhone(raw) {
+            let p = String(raw || '').replace(/[^\d]/g, '');
+            if (!p) return '';
+            if (p.startsWith('00')) p = p.slice(2);
+            if (p.startsWith('964')) return p.length >= 12 ? p : '';
+            if (p.startsWith('0') && p.length === 11) return '964' + p.slice(1);
+            if (p.startsWith('7') && p.length === 10) return '964' + p;
+            return '';
+        }
+
+        // إرسال البرنامج كامل لواتساب المراجع نفسه (وضع العيادة)
+        function sendToPatientWhatsApp() {
+            const text = buildFormattedTextReport();
+            if (!text) {
+                showToast('يرجى إصدار التقرير أولاً');
+                return;
+            }
+            const phone = toIntlPhone(document.getElementById('patientPhone').value);
+            if (!phone) {
+                showToast('اكتب رقم واتساب المراجع بصيغة 07XXXXXXXXX بالمرحلة الأولى');
+                return;
+            }
+            // نسخة احتياطية بالحافظة: بعض الموبايلات تقص الرسائل الطويلة
+            try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch (e) { /* تجاهل */ }
+            openExternal(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`);
+            showToast('إذا ما طلع التقرير كامل بالواتساب، سوّ لصق (Paste) لأن نسخناه لك', '📋');
         }
 
         function sendToClinicWhatsApp() {
@@ -2202,7 +2621,7 @@ _⚠️ تقييم مبدئي آلي من بيانات المراجع، لا ي�
             }
             const clinicPhone = '9647711211211';
             const url = `https://wa.me/${clinicPhone}?text=${encodeURIComponent(text)}`;
-            window.open(url, '_blank', 'noopener,noreferrer');
+            openExternal(url);
         }
 
         // =================================================================
@@ -2344,9 +2763,906 @@ ${notes ? `\n*📝 شرح الحالة:*\n${notes}\n` : ''}
             });
 
             const url = `https://wa.me/${CONSULT_CONFIG.clinicPhone}?text=${encodeURIComponent(msg)}`;
-            window.open(url, '_blank', 'noopener,noreferrer');
+            openExternal(url);
             showToast('تم تجهيز طلبك، أكمل الإرسال في الواتساب وأرفق صور التحاليل', '✅');
         }
+
+        // =================================================================
+        // ===================== الميزات الإضافية ==========================
+        // =================================================================
+
+        // ---------- أدوات عامة ----------
+        function storeGet(key, def) {
+            try {
+                const v = localStorage.getItem(key);
+                return v ? JSON.parse(v) : def;
+            } catch (e) { return def; }
+        }
+        function storeSet(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* التخزين غير متاح */ }
+        }
+        // فتح الروابط الخارجية (واتساب، تقويم) كرابط عادي حتى يشتغل داخل كل المتصفحات والتطبيقات
+        function openExternal(url) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => a.remove(), 0);
+        }
+        function isFramed() {
+            try { return window.self !== window.top; } catch (e) { return true; }
+        }
+        // الطباعة: إذا المتصفح منعها (مثلاً داخل تطبيق) نوضح البديل
+        function printReport() {
+            const t0 = Date.now();
+            try { window.print(); } catch (e) { /* ممنوعة */ }
+            if (Date.now() - t0 < 250) {
+                showToast('إذا ما فتحت نافذة الطباعة: اضغط "نسخ التقرير" أو افتح البرنامج من متصفح Chrome واطبع منه', '🖨️');
+            }
+        }
+        function pad2(n) { return String(n).padStart(2, '0'); }
+        function toISODate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+        function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+        function formatDateAr(d) {
+            if (!d) return '';
+            return d.toLocaleDateString('ar-IQ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        // توحيد الكتابة العربية للبحث (الهمزات، التاء المربوطة، التشكيل)
+        function normalizeAr(s) {
+            return String(s || '').toLowerCase()
+                .replace(/[\u064B-\u0652\u0640]/g, '')
+                .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+                .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+        }
+
+        // =================================================================
+        // التحاليل المخبرية: الحقول، الحدود، القراءة
+        // =================================================================
+        const LAB_DEFS = [
+            { id: 'labHbA1c', short: 'التراكمي HbA1c', unit: '%', step: '0.1', ph: '5.4', flag: 'glycemic', flagOn: ['high', 'border'],
+              evaluate: v => v >= 6.5 ? ['high', 'بمستوى السكري'] : v >= 5.7 ? ['border', 'ما قبل السكري'] : ['ok', 'طبيعي'],
+              notes: { high: 'راجع الطبيب لخطة علاج السكري. غذائياً: قلل السكريات والنشويات البيضاء والتزم بترتيب الأكل (خضار ← بروتين ← نشويات) ومشي 10–15 دقيقة بعد الوجبات.',
+                       border: 'مرحلة ما قبل السكري قابلة للرجوع: نزول 5–7% من الوزن مع المشي اليومي وتقليل السكريات يرجّع الرقم طبيعي بأغلب الحالات.' } },
+            { id: 'labFbs', short: 'السكر الصائم', unit: 'mg/dL', step: '1', ph: '92', flag: 'glycemic', flagOn: ['high', 'border'],
+              evaluate: v => v >= 126 ? ['high', 'بمستوى السكري'] : v >= 100 ? ['border', 'ما قبل السكري'] : v < 70 ? ['low', 'منخفض'] : ['ok', 'طبيعي'],
+              notes: { high: 'يحتاج تأكيد وتقييم من الطبيب. قلل السكريات والخبز الأبيض والعصائر.',
+                       border: 'قلل النشويات البيضاء والحلويات، ووزّع الكارب على الوجبات، ومشي بعد الأكل.',
+                       low: 'سكر صائم واطي: راجع الطبيب خصوصاً إذا تاخذ أدوية سكر، ولا تطوّل الفترات بين الوجبات.' } },
+            { id: 'labVitD', short: 'فيتامين D', unit: 'ng/mL', step: '0.1', ph: '25', flag: null,
+              evaluate: v => v < 20 ? ['low', 'نقص'] : v < 30 ? ['border', 'غير كافي'] : v > 100 ? ['high', 'مرتفع'] : ['ok', 'كافي'],
+              notes: { low: 'تعرّض للشمس 15–20 دقيقة (الوجه والذراعين) قبل العصر، وأكثر من السمك والبيض. جرعة المكمل يحددها الطبيب.',
+                       border: 'شمس يومية 15–20 دقيقة وسمك مرتين بالأسبوع. الطبيب يقرر إذا تحتاج مكمل.',
+                       high: 'مرتفع: راجع جرعة المكمل ويا الطبيب.' } },
+            { id: 'labFerritin', short: 'مخزون الحديد (Ferritin)', unit: 'ng/mL', step: '0.1', ph: '45', flag: null,
+              evaluate: (v, g) => v < 30 ? ['low', 'مخزون واطي'] : v > (g === 'male' ? 300 : 200) ? ['high', 'مرتفع – يحتاج تقييم'] : ['ok', 'طبيعي'],
+              notes: { low: 'أكثر من اللحم الأحمر الهبر والعدس والسبانغ ويا مصدر فيتامين C (ليمون أو برتقال)، وأبعد الشاي والقهوة ساعة عن الأكل. مكمل الحديد وجرعته حسب الطبيب.',
+                       high: 'الفيريتين المرتفع ممكن يكون التهاب أو كبد دهني أو زيادة حديد: يحتاج تقييم الطبيب، ولا تاخذ مكملات حديد.' } },
+            { id: 'labHb', short: 'الهيموغلوبين', unit: 'g/dL', step: '0.1', ph: '13.5', flag: null,
+              evaluate: (v, g) => v < (g === 'male' ? 13 : 12) ? ['low', 'فقر دم'] : ['ok', 'طبيعي'],
+              notes: { low: 'فقر الدم يحتاج تحديد السبب عند الطبيب. غذائياً: مصادر الحديد ويا فيتامين C، وأبعد الشاي عن الوجبات.' } },
+            { id: 'labB12', short: 'فيتامين B12', unit: 'pg/mL', step: '1', ph: '350', flag: null,
+              evaluate: v => v < 200 ? ['low', 'نقص'] : v < 300 ? ['border', 'حدّي'] : ['ok', 'طبيعي'],
+              notes: { low: 'مصادره: اللحوم والبيض والألبان والسمك. الميتفورمين وأدوية المعدة (الأوميبرازول) من الأسباب الشائعة. المكمل يحدده الطبيب.',
+                       border: 'زِد مصادر B12 (بيض، ألبان، سمك، لحم)، وأعد الفحص حسب توجيه الطبيب.' } },
+            { id: 'labTsh', short: 'هرمون الغدة TSH', unit: 'mIU/L', step: '0.01', ph: '2.1', flag: null,
+              evaluate: v => v > 4.5 ? ['high', 'مرتفع (خمول محتمل)'] : v < 0.4 ? ['low', 'منخفض (فرط نشاط محتمل)'] : ['ok', 'طبيعي'],
+              notes: { high: 'ممكن يشير لخمول الغدة ويبطّئ نزول الوزن: راجع الطبيب. التزم بحبة الغدة (إذا موصوفة) على معدة فارغة.',
+                       low: 'ممكن يشير لفرط نشاط الغدة أو جرعة علاج عالية: راجع الطبيب.' } },
+            { id: 'labTg', short: 'الدهون الثلاثية', unit: 'mg/dL', step: '1', ph: '140', flag: 'tg', flagOn: ['high', 'border'],
+              evaluate: v => v >= 500 ? ['high', 'مرتفعة جداً'] : v >= 200 ? ['high', 'مرتفعة'] : v >= 150 ? ['border', 'حدّية'] : ['ok', 'طبيعية'],
+              notes: { high: 'تنزل بسرعة عند تقليل السكر والعصائر والخبز الأبيض والحلويات، وزيادة السمك والمشي. إذا فوق 500 راجع الطبيب بسرعة.',
+                       border: 'قلل السكريات والعصائر والنشويات البيضاء، وزِد السمك والمشي.' } },
+            { id: 'labLdl', short: 'الكوليسترول الضار LDL', unit: 'mg/dL', step: '1', ph: '110', flag: 'lipids', flagOn: ['high', 'border'],
+              evaluate: v => v >= 190 ? ['high', 'مرتفع جداً'] : v >= 160 ? ['high', 'مرتفع'] : v >= 130 ? ['border', 'حدّي'] : ['ok', 'مقبول'],
+              notes: { high: 'قلل الدهون المشبعة (الدهن الحيواني، الدهن الحر، الجبن كامل الدسم، المقليات) وزِد الألياف (الشوفان والبقوليات والخضار). راجع الطبيب لتقييم الحاجة للعلاج.',
+                       border: 'قلل الدهن الحيواني والمقليات، وزِد الشوفان والبقوليات وزيت الزيتون.' } },
+            { id: 'labHdl', short: 'الكوليسترول النافع HDL', unit: 'mg/dL', step: '1', ph: '45', flag: null,
+              evaluate: (v, g) => v < (g === 'male' ? 40 : 50) ? ['low', 'منخفض'] : ['ok', 'جيد'],
+              notes: { low: 'يرتفع بالمشي والرياضة المنتظمة ونزول الوزن وزيت الزيتون والمكسرات، والابتعاد عن التدخين.' } },
+            { id: 'labChol', short: 'الكوليسترول الكلي', unit: 'mg/dL', step: '1', ph: '180', flag: 'lipids', flagOn: ['high'],
+              evaluate: v => v >= 240 ? ['high', 'مرتفع'] : v >= 200 ? ['border', 'حدّي'] : ['ok', 'مقبول'],
+              notes: { high: 'قلل الدهون المشبعة والمقليات وزِد الألياف والسمك.', border: 'انتبه للدهن الحيواني والمقليات، وزِد الخضار والشوفان.' } },
+            { id: 'labUric', short: 'حامض اليوريك', unit: 'mg/dL', step: '0.1', ph: '5.5', flag: 'uric', flagOn: ['high'],
+              evaluate: (v, g) => v > (g === 'male' ? 7 : 6) ? ['high', 'مرتفع'] : ['ok', 'طبيعي'],
+              notes: { high: 'قلل اللحوم الحمراء والأحشاء (الكبدة والكلاوي) والمشروبات المحلاة، واشرب ماء أكثر.' } }
+        ];
+
+        function renderLabFields() {
+            document.getElementById('labFields').innerHTML = LAB_DEFS.map(def => `
+                <div>
+                    <label for="${def.id}" class="block text-[11px] font-bold text-slate-600 mb-1">${def.short} <span class="text-slate-400 font-normal" dir="ltr">(${def.unit})</span></label>
+                    <input type="number" id="${def.id}" step="${def.step}" min="0" inputmode="decimal" placeholder="${def.ph}"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:border-tealMed-600 focus:outline-none">
+                </div>
+            `).join('') + `<p class="col-span-full text-[11px] font-bold text-slate-500">💡 اكتب الرقم مثل ما مكتوب بورقة المختبر وبنفس الوحدة. الخانة الفارغة ما تنحسب.</p>`;
+        }
+
+        function readLabs(gender) {
+            const results = [];
+            const flags = {};
+            LAB_DEFS.forEach(def => {
+                const el = document.getElementById(def.id);
+                const v = el ? parseFloat(el.value) : NaN;
+                if (isNaN(v) || v <= 0) return;
+                const [status, label] = def.evaluate(v, gender);
+                const note = status !== 'ok' ? (def.notes[status] || '') : '';
+                results.push({ id: def.id, short: def.short, unit: def.unit, value: v, status, label, note });
+                if (def.flag && (def.flagOn || []).includes(status)) flags[def.flag] = true;
+            });
+            if (flags.tg) flags.lipids = true;
+            return { results, flags };
+        }
+
+        function renderLabsSection(labRead, adapted) {
+            const sec = document.getElementById('labsSection');
+            if (!labRead.results.length) {
+                sec.classList.add('hidden');
+                return;
+            }
+            const badge = {
+                ok: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                border: 'bg-amber-100 text-amber-800 border-amber-200',
+                high: 'bg-red-100 text-red-800 border-red-200',
+                low: 'bg-red-100 text-red-800 border-red-200'
+            };
+            document.getElementById('labsList').innerHTML = labRead.results.map(r => `
+                <div class="p-3 rounded-2xl border border-slate-200 ${r.status === 'ok' ? 'bg-white' : 'bg-slate-50'}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-navy-800 text-sm">${r.short}</span>
+                        <span class="flex items-center gap-2">
+                            <span class="font-black text-navy-900 text-sm" dir="ltr">${r.value} ${r.unit}</span>
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg border ${badge[r.status]}">${r.label}</span>
+                        </span>
+                    </div>
+                    ${r.note ? `<p class="text-xs font-semibold text-slate-700 mt-1.5 leading-relaxed">${r.note}</p>` : ''}
+                </div>
+            `).join('');
+
+            const noteEl = document.getElementById('labsAdaptNote');
+            const changes = [];
+            if (labRead.flags.glycemic) changes.push('تقليل النشويات والسكريات');
+            if (labRead.flags.tg) changes.push('إبعاد التمر والسكريات المركزة');
+            if (labRead.flags.lipids) changes.push('إضافة توصيات حماية القلب');
+            if (labRead.flags.uric) changes.push('تقليل اللحوم الحمراء والبقوليات المركزة');
+            if (adapted && changes.length) {
+                noteEl.textContent = `✅ تم تكييف نظامك الغذائي تلقائياً حسب تحاليلك: ${changes.join('، ')}.`;
+                noteEl.classList.remove('hidden');
+            } else {
+                noteEl.classList.add('hidden');
+            }
+            sec.classList.remove('hidden');
+        }
+
+        // =================================================================
+        // تنبيهات الأدوية ويا الأكل (يتعرف على الأسماء العربية والإنجليزية والتجارية)
+        // =================================================================
+        const MED_RULES = [
+            { id: 'metformin', title: 'ميتفورمين (كلوكوفاج)',
+              keys: ['ميتفورمين', 'متفورمين', 'كلوكوفاج', 'غلوكوفاج', 'جلوكوفاج', 'glucophage', 'metformin'],
+              text: 'خذه ويا الأكل أو بعده حتى ما يزعج المعدة. استخدامه الطويل يقلل فيتامين B12، فيُفضّل فحص B12 مرة بالسنة.' },
+            { id: 'thyroxine', title: 'حبة الغدة (ثايروكسين)',
+              keys: ['ثايروكسين', 'ثيروكسين', 'تايروكسين', 'يوثيروكس', 'التروكسين', 'eltroxin', 'euthyrox', 'levothyrox', 'thyroxine', 'synthroid'],
+              text: 'على معدة فارغة ويا ماء بس، وانتظر 30–60 دقيقة قبل الفطور أو القهوة، وأبعدها 4 ساعات عن الكالسيوم والحديد وحليب الصويا.' },
+            { id: 'warfarin', title: 'الوارفارين (مميّع الدم)',
+              keys: ['وارفارين', 'warfarin', 'ماريفان', 'marevan', 'كومادين', 'coumadin'],
+              text: 'حافظ على كمية ثابتة من الخضار الورقية (السبانغ، الجرجير، البقدونس، الخس) بدون زيادة أو نقصان مفاجئ، لأن فيتامين K يأثر على مفعوله. لا تاخذ أعشاب أو مكملات بدون استشارة الطبيب.' },
+            { id: 'statin', title: 'أدوية الكوليسترول (ستاتين)',
+              keys: ['ستاتين', 'اتورفاستاتين', 'atorvastatin', 'lipitor', 'ليبيتور', 'سيمفاستاتين', 'simvastatin', 'zocor', 'روزوفاستاتين', 'rosuvastatin', 'crestor', 'كريستور', 'statin'],
+              text: 'تجنب عصير الكريب فروت (الليمون الهندي) خصوصاً ويا السيمفاستاتين والأتورفاستاتين، لأنه يرفع تركيز الدواء بالدم.' },
+            { id: 'iron', title: 'حبوب الحديد',
+              keys: ['حبوب حديد', 'حبوب الحديد', 'مكمل حديد', 'شراب حديد', 'ferrous', 'iron', 'feroglobin', 'فيروغلوبين', 'فيروجلوبين', 'ferose', 'فيروسال', 'ferrosanol', 'فيروسانول'],
+              text: 'خذها بعيد عن الشاي والقهوة والحليب والكالسيوم بساعتين، وويا مصدر فيتامين C (عصير برتقال أو ليمون) حتى تنمتص أكثر.' },
+            { id: 'calcium', title: 'الكالسيوم',
+              keys: ['كالسيوم', 'calcium', 'caltrate', 'كالتريت', 'كالسيد'],
+              text: 'خذه ويا الأكل، وأبعده ساعتين عن الحديد و4 ساعات عن حبة الغدة.' },
+            { id: 'hypo', title: 'أدوية تخفض السكر بقوة (إنسولين / كلايكلازايد / أماريل)',
+              keys: ['انسولين', 'insulin', 'لانتوس', 'lantus', 'نوفورابيد', 'novorapid', 'ميكستارد', 'mixtard', 'كلايكلازايد', 'gliclazide', 'دياميكرون', 'diamicron', 'اماريل', 'amaryl', 'glimepiride', 'كليميبرايد', 'غليمبرايد', 'glibenclamide', 'كلايبنكلامايد', 'داونيل', 'daonil'],
+              text: 'ممكن تسبب هبوط سكر إذا قلّت النشويات أو تأخرت الوجبات. لا تقلل الأكل أو تصوم قبل ما الطبيب يعدّل الجرعة، وخلي وياك حلاوة أو عصير للطوارئ.' },
+            { id: 'sglt2', title: 'جارديانس / فورسيجا (SGLT2)',
+              keys: ['جارديانس', 'jardiance', 'empagliflozin', 'امباغليفلوزين', 'فورسيجا', 'forxiga', 'farxiga', 'dapagliflozin', 'داباغليفلوزين', 'xigduo', 'synjardy', 'سينجاردي', 'zigduo'],
+              text: 'اشرب ماء كافي. تجنّب أنظمة الكيتو والصيام الطويل بدون إشراف طبي، لأنها ترفع خطر الحماض الكيتوني ويا هذا الدواء.' },
+            { id: 'glp1', title: 'إبر التنحيف والسكر (أوزمبك / مونجارو / ساكسندا)',
+              keys: ['اوزمبك', 'ozempic', 'semaglutide', 'سيماغلوتايد', 'ويغوفي', 'wegovy', 'مونجارو', 'mounjaro', 'tirzepatide', 'تيرزيباتايد', 'ساكسندا', 'saxenda', 'victoza', 'فيكتوزا', 'liraglutide', 'trulicity', 'تروليسيتي', 'rybelsus', 'ريبلسس'],
+              text: 'كُل وجبات صغيرة وابدأ بالبروتين حتى تحافظ على عضلاتك، وقلل الدهون والمقليات لأنها تزيد الغثيان، واشرب ماء كافي حتى لو ما عطشان.' },
+            { id: 'potassium', title: 'أدوية ضغط ترفع البوتاسيوم',
+              keys: ['كابتوبريل', 'captopril', 'enalapril', 'اينالابريل', 'lisinopril', 'ليزينوبريل', 'ramipril', 'راميبريل', 'تريتاس', 'tritace', 'losartan', 'لوسارتان', 'كوزار', 'cozaar', 'valsartan', 'فالسارتان', 'ديوفان', 'diovan', 'irbesartan', 'candesartan', 'telmisartan', 'spironolactone', 'سبيرونولاكتون', 'الداكتون', 'aldactone'],
+              text: 'لا تستخدم بدائل الملح (اللي بيها بوتاسيوم) ولا مكملات البوتاسيوم بدون استشارة الطبيب، لأن الدواء يرفع البوتاسيوم.' },
+            { id: 'ppi', title: 'أدوية المعدة (أوميبرازول ومشابهاته)',
+              keys: ['اوميبرازول', 'omeprazole', 'نيكسيوم', 'nexium', 'esomeprazole', 'ايسوميبرازول', 'lansoprazole', 'لانسوبرازول', 'pantoprazole', 'بانتوبرازول', 'كونترولوك', 'controloc', 'rabeprazole'],
+              text: 'خذه قبل الفطور بنص ساعة. الاستخدام الطويل (أكثر من سنة) يقلل امتصاص B12 والحديد والمغنيسيوم، فراجع الطبيب بخصوص الاستمرار.' },
+            { id: 'steroid', title: 'الكورتيزون',
+              keys: ['بريدنيزولون', 'prednisolone', 'prednisone', 'بريدنيزون', 'ديكساميثازون', 'dexamethasone', 'كورتيزون', 'cortisone', 'ميدرول', 'medrol', 'methylprednisolone'],
+              text: 'يرفع السكر والشهية ويحبس الملح والماء: قلل الملح والحلويات، وركّز على البروتين والكالسيوم وفيتامين D.' },
+            { id: 'orlistat', title: 'زينيكال (أورليستات)',
+              keys: ['زينيكال', 'xenical', 'orlistat', 'اورليستات'],
+              text: 'خلي وجباتك قليلة الدهون حتى تتجنب الأعراض الهضمية، وإذا نصحك الطبيب بمكمل فيتامينات (A، D، E، K) خذه قبل النوم بعيد عن الحبة.' },
+            { id: 'antibiotic', title: 'مضادات حيوية تتأثر بالحليب (سيبرو / دوكسي)',
+              keys: ['سيبرو', 'cipro', 'ciprofloxacin', 'سيبروفلوكساسين', 'levofloxacin', 'ليفوفلوكساسين', 'تافانيك', 'tavanic', 'doxycycline', 'دوكسيسايكلين', 'دوكسي', 'tetracycline'],
+              text: 'خذه بعيد ساعتين عن الحليب والألبان والكالسيوم والحديد لأنها تقلل امتصاصه.' },
+            { id: 'diuretic', title: 'مدرّات البول (لازكس ومشابهاته)',
+              keys: ['لازكس', 'lasix', 'furosemide', 'فيوروسيمايد', 'hydrochlorothiazide', 'هيدروكلوروثيازايد', 'indapamide', 'اندابامايد', 'natrilix', 'ناتريليكس'],
+              text: 'الدواء يطرح السوائل والأملاح: التزم بكمية الماء اللي يحددها طبيبك (مو الرقم العام بالتقرير)، وراجع إذا حسيت بدوخة أو تشنج عضلات.' }
+        ];
+
+        function getMedAlerts(text) {
+            const t = normalizeAr(text);
+            if (!t.trim()) return [];
+            return MED_RULES.filter(rule => rule.keys.some(k => t.includes(normalizeAr(k))))
+                .map(rule => ({ id: rule.id, title: rule.title, text: rule.text }));
+        }
+
+        function renderMedAlerts() {
+            const box = document.getElementById('medAlertsBox');
+            if (!currentMedAlerts.length) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.innerHTML = `
+                <p class="font-black text-rose-900 mb-2">💊 تنبيهات الأدوية ويا الأكل (حسب الأدوية اللي كتبتها):</p>
+                <div class="space-y-1.5">
+                    ${currentMedAlerts.map(a => `<p class="font-semibold leading-relaxed">• <strong>${a.title}:</strong> ${a.text}</p>`).join('')}
+                </div>
+                <p class="text-[11px] font-bold text-rose-700 mt-2">تأكد منها ويا طبيبك أو الصيدلي، ولا توقف أو تغيّر أي دواء بنفسك.</p>
+            `;
+            box.classList.remove('hidden');
+        }
+
+        // =================================================================
+        // مؤشرات الجسم: نسبة الخصر للطول، حدود الخصر والدهون حسب الجنس
+        // =================================================================
+        function renderBodyIndices({ waist, bodyFat, muscleMass, height, gender }) {
+            const box = document.getElementById('repInBodyBox');
+            const chip = (cls, txt) => `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${cls}">${txt}</span>`;
+            const good = 'bg-emerald-100 text-emerald-800', mid = 'bg-amber-100 text-amber-800', bad = 'bg-red-100 text-red-800';
+            const parts = [];
+
+            if (!isNaN(waist)) {
+                const isMale = gender === 'male';
+                const hi = isMale ? 102 : 88, inc = isMale ? 94 : 80;
+                const wRisk = waist >= hi ? chip(bad, 'خطر عالي') : waist >= inc ? chip(mid, 'خطر متزايد') : chip(good, 'ضمن الطبيعي');
+                parts.push(`<span class="flex items-center gap-1.5">📏 الخصر: <span class="text-tealMed-700 font-black">${waist} سم</span> ${wRisk}</span>`);
+                const whtr = waist / height;
+                const rRisk = whtr >= 0.6 ? chip(bad, 'دهون بطن عالية') : whtr >= 0.5 ? chip(mid, 'فوق الحد الصحي') : chip(good, 'صحي');
+                parts.push(`<span class="flex items-center gap-1.5">📐 الخصر ÷ الطول: <span class="text-navy-800 font-black">${whtr.toFixed(2)}</span> ${rRisk}</span>`);
+            }
+            if (!isNaN(bodyFat)) {
+                const isMale = gender === 'male';
+                const fRisk = bodyFat >= (isMale ? 25 : 32) ? chip(bad, 'مرتفعة') : bodyFat < (isMale ? 6 : 14) ? chip(mid, 'منخفضة جداً') : chip(good, 'مقبولة');
+                parts.push(`<span class="flex items-center gap-1.5">📉 نسبة الدهون: <span class="text-amber-700 font-black">${bodyFat}%</span> ${fRisk}</span>`);
+            }
+            if (!isNaN(muscleMass)) {
+                parts.push(`<span class="flex items-center gap-1.5">💪 كتلة العضلات: <span class="text-navy-800 font-black">${muscleMass} كغم</span></span>`);
+            }
+
+            if (parts.length) {
+                box.innerHTML = parts.join('') + (!isNaN(waist) ? '<span class="w-full text-center text-[10px] font-bold text-slate-500">الهدف: يبقى محيط الخصر أقل من نص طولك (النسبة أقل من 0.5)</span>' : '');
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        // =================================================================
+        // المتابعة: سجل الأوزان على الجهاز + حساب التقدم + الرسم البياني
+        // =================================================================
+        const HISTORY_KEY = 'dabo_history_v1';
+
+        function personKey() {
+            const phone = toIntlPhone(document.getElementById('patientPhone').value);
+            if (phone) return 'p:' + phone;
+            const name = normalizeAr(document.getElementById('patientName').value).trim();
+            return name ? 'n:' + name : 'self';
+        }
+
+        function getPersonHistory() {
+            const all = storeGet(HISTORY_KEY, {});
+            return (all[personKey()] || []).slice().sort((a, b) => a.d.localeCompare(b.d));
+        }
+
+        function saveHistoryEntry({ weight, waist, bodyFat }) {
+            const all = storeGet(HISTORY_KEY, {});
+            const key = personKey();
+            let list = all[key] || [];
+            const today = toISODate(new Date());
+
+            // إذا أدخل وزن سابق وتاريخه وما موجود بالسجل، نضيفه حتى يكتمل الرسم البياني
+            const pw = parseFloat(document.getElementById('prevWeight').value);
+            const pd = document.getElementById('prevDate').value;
+            if (!isNaN(pw) && pd && pd < today && !list.some(e => e.d === pd)) {
+                const pwaist = parseFloat(document.getElementById('prevWaist').value);
+                list.push({ d: pd, w: pw, waist: isNaN(pwaist) ? null : pwaist });
+            }
+
+            list = list.filter(e => e.d !== today);
+            list.push({ d: today, w: weight, waist: isNaN(waist) ? null : waist, fat: isNaN(bodyFat) ? null : bodyFat });
+            list.sort((a, b) => a.d.localeCompare(b.d));
+            all[key] = list.slice(-60);
+            storeSet(HISTORY_KEY, all);
+        }
+
+        let clearHistoryArmed = false;
+        function clearPersonHistory() {
+            if (!clearHistoryArmed) {
+                clearHistoryArmed = true;
+                showToast('اضغط مرة ثانية خلال 4 ثواني حتى يتأكد مسح السجل', '⚠️');
+                setTimeout(() => { clearHistoryArmed = false; }, 4000);
+                return;
+            }
+            clearHistoryArmed = false;
+            const all = storeGet(HISTORY_KEY, {});
+            delete all[personKey()];
+            storeSet(HISTORY_KEY, all);
+            document.getElementById('progressChart').innerHTML = '';
+            showToast('تم مسح السجل من هذا الجهاز', '🗑️');
+        }
+
+        // تعبئة الوزن السابق تلقائياً من سجل الجهاز
+        function autofillPrevFromHistory() {
+            const pwEl = document.getElementById('prevWeight');
+            if (pwEl.value) return;
+            const today = toISODate(new Date());
+            const past = getPersonHistory().filter(e => e.d < today);
+            if (!past.length) return;
+            const last = past[past.length - 1];
+            pwEl.value = last.w;
+            document.getElementById('prevDate').value = last.d;
+            if (last.waist) document.getElementById('prevWaist').value = last.waist;
+            toggleBox('followFields', 'followToggleIcon', true);
+            document.getElementById('followHint').textContent = `✅ عبّينا وزنك السابق (${last.w} كغم بتاريخ ${formatDateAr(new Date(last.d + 'T00:00:00'))}) من سجلك على هذا الجهاز.`;
+            scheduleDraftSave();
+        }
+
+        function computeProgress({ weight, waist, goal }) {
+            const prevW = parseFloat(document.getElementById('prevWeight').value);
+            if (isNaN(prevW) || prevW < 15 || prevW > 300) return null;
+            const prevDateStr = document.getElementById('prevDate').value;
+            const prevWaist = parseFloat(document.getElementById('prevWaist').value);
+
+            let days = null;
+            if (prevDateStr) {
+                const d0 = new Date(prevDateStr + 'T00:00:00');
+                const diffDays = Math.round((startOfDay(new Date()) - d0) / 86400000);
+                if (diffDays > 0) days = diffDays;
+            }
+            const diff = +(weight - prevW).toFixed(1);           // سالب = نزول
+            const weeks = days ? days / 7 : null;
+            const rate = weeks && weeks >= 1 ? +(-diff / weeks).toFixed(2) : null; // كغم نزول بالأسبوع
+            const waistDiff = (!isNaN(prevWaist) && !isNaN(waist)) ? +(waist - prevWaist).toFixed(1) : null;
+            const losingGoal = ['lose', 'sculpt', 'insulin'].includes(goal);
+
+            let tone = 'good', verdict = '';
+            if (losingGoal) {
+                if (diff < 0) {
+                    if (rate === null) { verdict = `ممتاز! نزلت ${Math.abs(diff)} كغم منذ الزيارة السابقة. استمر على نفس الالتزام.`; }
+                    else if (rate > 1.2) { tone = 'warn'; verdict = `نزولك سريع (${rate} كغم بالأسبوع)، وهو أسرع من المعدل الآمن. نركّز على البروتين والماء، وفحص InBody يتأكد إن النزول دهون مو عضل.`; }
+                    else if (rate >= 0.4) { verdict = `ممتاز! معدل نزولك ${rate} كغم بالأسبوع، ضمن المعدل الصحي المثالي (0.5 – 1 كغم). استمر.`; }
+                    else { tone = 'warn'; verdict = `النزول بطيء (${rate} كغم بالأسبوع). راجع الكميات والماء والنوم، وخلي المشي يومي.`; }
+                } else {
+                    tone = 'warn';
+                    verdict = `الوزن ما نزل على الميزان${diff > 0 ? ` (زاد ${diff} كغم)` : ''}. لا تقلق: احتباس السوائل والدورة الشهرية وقلة النوم تأثر، وفحص InBody يبيّن إذا نزلت دهون.`;
+                }
+                if (waistDiff !== null && waistDiff < 0) verdict += ` 👏 وخصرك نزل ${Math.abs(waistDiff)} سم!`;
+            } else if (goal === 'gain') {
+                if (diff > 0) { verdict = `ممتاز! زاد وزنك ${diff} كغم منذ الزيارة السابقة.`; }
+                else { tone = 'warn'; verdict = 'الوزن ما زاد بعد، نحتاج نزيد الكميات أو عدد الوجبات بالمراجعة.'; }
+            } else {
+                if (Math.abs(diff) <= 1) { verdict = 'ممتاز! وزنك ثابت ضمن ±1 كغم.'; }
+                else { tone = 'warn'; verdict = `تغيّر وزنك ${diff > 0 ? '+' : ''}${diff} كغم، نعدّل الكميات حتى يثبت.`; }
+            }
+
+            const plateau = losingGoal && weeks !== null && weeks >= 2 && rate !== null && rate < 0.25;
+            const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+            let text = `• الوزن: ${prevW} ← ${weight} كغم (${diffStr} كغم${days ? ` خلال ${days} يوم` : ''})`;
+            if (waistDiff !== null) text += `\n• الخصر: ${prevWaist} ← ${waist} سم (${waistDiff > 0 ? '+' : ''}${waistDiff} سم)`;
+            text += `\n• ${verdict}`;
+
+            return { prevWeight: prevW, weight, diff, days, rate, waistDiff, tone, verdict, plateau, text, calAdjusted: false };
+        }
+
+        function renderProgressSection() {
+            const sec = document.getElementById('progressSection');
+            const p = currentProgress;
+            if (!p) {
+                sec.classList.add('hidden');
+                return;
+            }
+            const tile = (label, value, cls) => `
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+                    <span class="block text-xs font-bold text-slate-500">${label}</span>
+                    <span class="block text-xl font-black ${cls} mt-0.5" dir="ltr">${value}</span>
+                </div>`;
+            const diffCls = p.diff < 0 ? 'text-emerald-700' : (p.diff > 0 ? 'text-red-700' : 'text-navy-800');
+            document.getElementById('progressSummary').innerHTML =
+                tile('الوزن السابق ← الحالي', `${p.prevWeight} → ${p.weight}`, 'text-navy-800') +
+                tile('الفرق', `${p.diff > 0 ? '+' : ''}${p.diff} kg`, diffCls) +
+                tile(p.rate !== null ? 'المعدل بالأسبوع' : 'محيط الخصر', p.rate !== null ? `${p.rate} kg` : (p.waistDiff !== null ? `${p.waistDiff > 0 ? '+' : ''}${p.waistDiff} cm` : '—'), 'text-tealMed-700');
+
+            const verdictEl = document.getElementById('progressVerdict');
+            let v = p.verdict;
+            if (p.calAdjusted) v += ' 🔧 وبسبب ثبات الوزن، قللنا سعراتك 100 سعرة ضمن الحد الآمن.';
+            verdictEl.textContent = v;
+            verdictEl.className = `p-3.5 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed ${p.tone === 'good' ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-amber-50 border border-amber-200 text-amber-900'}`;
+
+            // نقاط الرسم: سجل الجهاز + الزيارة السابقة + اليوم
+            const today = toISODate(new Date());
+            let points = getPersonHistory().filter(e => e.d !== today).map(e => ({ d: e.d, w: e.w }));
+            const pd = document.getElementById('prevDate').value;
+            if (!points.length || (pd && !points.some(e => e.d === pd))) {
+                points.push({ d: pd || '', w: p.prevWeight });
+            }
+            points = points.filter(e => e.d < today || e.d === '').sort((a, b) => (a.d || '0').localeCompare(b.d || '0'));
+            points.push({ d: today, w: p.weight });
+            document.getElementById('progressChart').innerHTML = buildWeightChartSvg(points.slice(-8));
+            sec.classList.remove('hidden');
+        }
+
+        // رسم بياني بسيط للوزن (الأقدم يمين حسب اتجاه القراءة العربية)
+        function buildWeightChartSvg(points) {
+            if (points.length < 2) return '';
+            const W = 640, H = 260, padX = 56, padTop = 48, padBottom = 50;
+            const ws = points.map(p => p.w);
+            const min = Math.min(...ws) - 1, max = Math.max(...ws) + 1;
+            const n = points.length;
+            const x = i => W - padX - (i * (W - 2 * padX) / (n - 1));
+            const y = w => padTop + (max - w) * (H - padTop - padBottom) / (max - min);
+            const label = d => {
+                if (!d) return 'السابق';
+                const dt = new Date(d + 'T00:00:00');
+                return `${dt.getDate()}/${dt.getMonth() + 1}`;
+            };
+            const poly = points.map((p, i) => `${x(i).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ');
+            return `
+                <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="رسم بياني لتغير الوزن">
+                    <line x1="${padX}" y1="${H - padBottom}" x2="${W - padX}" y2="${H - padBottom}" stroke="#cbd5e1" stroke-width="1"/>
+                    <polyline points="${poly}" fill="none" stroke="#0d9488" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+                    ${points.map((p, i) => `
+                        <circle cx="${x(i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="8" fill="${i === n - 1 ? '#0f172a' : '#0d9488'}" stroke="#fff" stroke-width="2"/>
+                        <text x="${x(i).toFixed(1)}" y="${(y(p.w) - 18).toFixed(1)}" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${p.w}</text>
+                        <text x="${x(i).toFixed(1)}" y="${H - padBottom + 32}" text-anchor="middle" font-size="20" font-weight="800" fill="#64748b">${i === n - 1 ? 'اليوم' : label(p.d)}</text>
+                    `).join('')}
+                </svg>`;
+        }
+
+        // =================================================================
+        // موعد المراجعة: تاريخ مقترح + إضافته للتقويم + حجزه بالواتساب
+        // =================================================================
+        function getFollowUpDate() {
+            const d = new Date();
+            d.setDate(d.getDate() + CLINIC_CONFIG.followUpDays);
+            d.setHours(CLINIC_CONFIG.followUpHour, 0, 0, 0);
+            if (d.getDay() === 5) d.setDate(d.getDate() + 1); // إذا صادف جمعة ننقله للسبت
+            return d;
+        }
+
+        function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+        function icsLocal(d) { return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`; }
+        function icsFold(line) {
+            // تقسيم الأسطر الطويلة حسب معيار التقويم (75 بايت) بدون كسر الحروف العربية
+            const enc = new TextEncoder();
+            const out = [];
+            let cur = '', bytes = 0;
+            for (const ch of line) {
+                const b = enc.encode(ch).length;
+                if (bytes + b > 73) { out.push(cur); cur = ' '; bytes = 1; }
+                cur += ch; bytes += b;
+            }
+            out.push(cur);
+            return out.join('\r\n');
+        }
+
+        function downloadFollowUpICS() {
+            const start = (globalReportSummary && globalReportSummary.followUpDate) || getFollowUpDate();
+            const end = new Date(start.getTime() + 30 * 60000);
+            if (isFramed()) {
+                // داخل صفحة محمية ما يصير تنزيل ملفات، فنفتح تقويم Google مباشرة
+                const q = new URLSearchParams({
+                    action: 'TEMPLATE',
+                    text: 'مراجعة عيادة ' + CLINIC_CONFIG.name,
+                    dates: `${icsLocal(start)}/${icsLocal(end)}`,
+                    ctz: 'Asia/Baghdad',
+                    location: CLINIC_CONFIG.address,
+                    details: 'فحص InBody وتحديث البرنامج الغذائي. للحجز: ' + CLINIC_CONFIG.phoneLocal
+                });
+                openExternal('https://calendar.google.com/calendar/render?' + q.toString());
+                return;
+            }
+            const now = new Date();
+            const stamp = `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}00Z`;
+            const lines = [
+                'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DrDabo//Clinic//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+                'BEGIN:VEVENT',
+                `UID:${now.getTime()}@dr-dabo-clinic`,
+                `DTSTAMP:${stamp}`,
+                `DTSTART:${icsLocal(start)}`,
+                `DTEND:${icsLocal(end)}`,
+                `SUMMARY:${icsEscape('مراجعة عيادة ' + CLINIC_CONFIG.name)}`,
+                `LOCATION:${icsEscape(CLINIC_CONFIG.address)}`,
+                `DESCRIPTION:${icsEscape('فحص InBody وتحديث البرنامج الغذائي. للحجز: ' + CLINIC_CONFIG.phoneLocal)}`,
+                'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape('باچر موعد مراجعتك بالعيادة')}`, 'END:VALARM',
+                'END:VEVENT', 'END:VCALENDAR'
+            ];
+            const blob = new Blob([lines.map(icsFold).join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'follow-up-dr-dabo.ics';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+            showToast('افتح الملف حتى ينضاف الموعد لتقويم موبايلك', '📅');
+        }
+
+        function bookFollowUpWhatsApp() {
+            const d = (globalReportSummary && globalReportSummary.followUpDate) || getFollowUpDate();
+            const name = document.getElementById('patientName').value.trim();
+            const msg = `السلام عليكم دكتور محمد، أرغب بحجز مراجعة متابعة (InBody وتحديث البرنامج) بتاريخ ${formatDateAr(d)} أو أقرب موعد متاح.${name ? `\nالاسم: ${name}` : ''}`;
+            openExternal(`https://wa.me/${toIntlPhone(CLINIC_CONFIG.phoneLocal)}?text=${encodeURIComponent(msg)}`);
+        }
+
+        // =================================================================
+        // رابط المشاركة و رمز QR
+        // =================================================================
+        function getShareUrl() {
+            if (CLINIC_CONFIG.publicUrl) return { url: CLINIC_CONFIG.publicUrl, isPage: true };
+            try {
+                const h = location.hostname || '';
+                if (/^https?:$/.test(location.protocol) && h && !/claude|usercontent|localhost|127\.0\.0\.1/.test(h)) {
+                    return { url: location.origin + location.pathname, isPage: true };
+                }
+            } catch (e) { /* تجاهل */ }
+            return { url: `https://wa.me/${toIntlPhone(CLINIC_CONFIG.phoneLocal)}`, isPage: false };
+        }
+
+        function makeQrCanvas(text, size) {
+            if (typeof QRCode === 'undefined') return null;
+            try {
+                const holder = document.createElement('div');
+                new QRCode(holder, { text, width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+                return holder.querySelector('canvas');
+            } catch (e) { return null; }
+        }
+
+        function renderReportQr() {
+            const box = document.getElementById('reportQrBox');
+            const { url, isPage } = getShareUrl();
+            const canvas = makeQrCanvas(url, 220);
+            if (!canvas) {
+                box.classList.add('hidden');
+                return;
+            }
+            const img = document.createElement('img');
+            img.src = canvas.toDataURL('image/png');
+            img.alt = 'رمز QR';
+            img.className = 'w-24 h-24';
+            const holder = document.getElementById('reportQr');
+            holder.innerHTML = '';
+            holder.appendChild(img);
+            document.getElementById('reportQrCaption').textContent = isPage ? 'امسح الرمز لحساب برنامجك أو حجز مراجعتك' : 'امسح الرمز للحجز على واتساب العيادة';
+            box.classList.remove('hidden');
+        }
+
+        // =================================================================
+        // صورة النتيجة للستوري (بدون الوزن أو الحالة الصحية)
+        // =================================================================
+        let shareCardDataUrl = '';
+
+        function canvasRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        async function buildShareCard() {
+            const r = globalReportSummary;
+            if (!r) return '';
+            try {
+                if (document.fonts) {
+                    await Promise.all([document.fonts.load('900 64px Cairo'), document.fonts.load('700 32px Cairo')]);
+                }
+            } catch (e) { /* نكمل بالخط الافتراضي */ }
+
+            const W = 1080, H = 1350;
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const ctx = c.getContext('2d');
+            const F = (w, s) => `${w} ${s}px Cairo, Tajawal, Tahoma, sans-serif`;
+
+            // الخلفية
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, '#0f172a'); g.addColorStop(0.55, '#172554'); g.addColorStop(1, '#115e59');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = 'rgba(20,184,166,0.14)'; ctx.beginPath(); ctx.arc(980, 110, 270, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.arc(60, 1180, 320, 0, Math.PI * 2); ctx.fill();
+
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // الترويسة
+            ctx.fillStyle = '#99f6e4'; ctx.font = F(800, 36);
+            ctx.fillText('عيادة الدكتور محمد دبو الجبوري', W / 2, 100);
+            ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.font = F(600, 26);
+            ctx.fillText('التغذية العلاجية والسريرية والسمنة', W / 2, 148);
+
+            // العنوان
+            const lost = currentProgress && currentProgress.diff < 0 ? Math.abs(currentProgress.diff) : 0;
+            ctx.fillStyle = '#ffffff'; ctx.font = F(900, 76);
+            ctx.fillText(lost ? 'إنجازي مستمر' : 'بدأت رحلتي الصحية', W / 2, 270);
+            const first = r.patientName && r.patientName !== 'المراجع الكريم' ? r.patientName.split(' ')[0] : '';
+            if (first) {
+                ctx.fillStyle = '#fcd34d'; ctx.font = F(800, 42);
+                ctx.fillText(first, W / 2, 350);
+            }
+
+            // الهدف
+            const goalClean = String(r.goalText || '').replace(/[^\u0600-\u06FF\s\/A-Za-z0-9()]/g, '').trim();
+            if (goalClean) {
+                ctx.font = F(700, 32);
+                const gw = ctx.measureText('هدفي: ' + goalClean).width + 70;
+                ctx.fillStyle = 'rgba(20,184,166,0.28)';
+                canvasRoundRect(ctx, (W - gw) / 2, 405, gw, 64, 32); ctx.fill();
+                ctx.fillStyle = '#ccfbf1';
+                ctx.fillText('هدفي: ' + goalClean, W / 2, 438);
+            }
+
+            // البطاقات الأربع
+            const styleShort = { iraqi_home: 'أكل عراقي صحي', budget: 'اقتصادي وبسيط', lowcarb: 'قليل الكارب', if168: 'صيام 16/8', ramadan: 'نظام رمضان' };
+            const tiles = [
+                { label: 'سعراتي اليومية', value: String(r.targetCal), unit: 'سعرة' },
+                { label: 'مائي اليومي', value: String(r.waterLiters), unit: 'لتر' },
+                { label: 'بروتيني اليومي', value: String(r.protGrams), unit: 'غرام' },
+                lost ? { label: 'نزلت لحد هسه', value: String(lost), unit: 'كغم' } : { label: 'نظامي', value: styleShort[r.dietStyle] || '', unit: '', small: true }
+            ];
+            const tw = 440, th = 220, gap = 40, startX = (W - (tw * 2 + gap)) / 2, startY = 520;
+            tiles.forEach((t, i) => {
+                const col = i % 2, row = Math.floor(i / 2);
+                const tx = W - startX - tw - col * (tw + gap); // من اليمين لليسار
+                const ty = startY + row * (th + gap);
+                ctx.fillStyle = 'rgba(255,255,255,0.09)';
+                canvasRoundRect(ctx, tx, ty, tw, th, 32); ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#99f6e4'; ctx.font = F(700, 30);
+                ctx.fillText(t.label, tx + tw / 2, ty + 52);
+                ctx.fillStyle = '#ffffff'; ctx.font = F(900, t.small ? 50 : 86);
+                ctx.fillText(t.value, tx + tw / 2, ty + (t.unit ? 122 : 135));
+                if (t.unit) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = F(700, 28);
+                    ctx.fillText(t.unit, tx + tw / 2, ty + 185);
+                }
+            });
+
+            // لوحة الدعوة للحجز + QR
+            const panelY = 1020, panelH = 250, panelX = 80, panelW = W - 160;
+            ctx.fillStyle = '#ffffff';
+            canvasRoundRect(ctx, panelX, panelY, panelW, panelH, 36); ctx.fill();
+            const { url } = getShareUrl();
+            const qr = makeQrCanvas(url, 190);
+            let textCenter = W / 2;
+            if (qr) {
+                ctx.drawImage(qr, panelX + 30, panelY + 30, 190, 190);
+                textCenter = panelX + 30 + 190 + (panelW - 30 - 190) / 2;
+            }
+            ctx.fillStyle = '#0f172a'; ctx.font = F(900, 42);
+            ctx.fillText('احسب برنامجك الغذائي مجاناً', textCenter, panelY + 70);
+            ctx.fillStyle = '#475569'; ctx.font = F(700, 28);
+            ctx.fillText('سعراتك + جدول أكل عراقي 7 أيام', textCenter, panelY + 125);
+            ctx.fillStyle = '#0f766e'; ctx.font = F(900, 36);
+            ctx.fillText('للحجز: ' + CLINIC_CONFIG.phoneLocal, textCenter, panelY + 185);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = F(600, 24);
+            ctx.fillText(CLINIC_CONFIG.address, W / 2, 1312);
+
+            return c.toDataURL('image/png');
+        }
+
+        async function openShareCard() {
+            if (!globalReportSummary) {
+                showToast('يرجى إصدار التقرير أولاً');
+                return;
+            }
+            showToast('جاري تجهيز الصورة...', '🖼️');
+            shareCardDataUrl = await buildShareCard();
+            document.getElementById('shareCardImg').src = shareCardDataUrl;
+            document.getElementById('shareCardDownload').href = shareCardDataUrl;
+            // داخل الصفحة المحمية التنزيل ممنوع، فنخفي زره ونعتمد على الحفظ بالضغط المطوّل
+            document.getElementById('shareCardDownload').classList.toggle('hidden', isFramed());
+            document.getElementById('shareModal').classList.remove('hidden');
+            showToast('إذا ما اشتغل زر التحميل: اضغط مطوّلاً على الصورة واختار حفظ', '🖼️');
+        }
+
+        function closeShareCard() {
+            document.getElementById('shareModal').classList.add('hidden');
+        }
+
+        async function shareCardNative() {
+            try {
+                const blob = await (await fetch(shareCardDataUrl)).blob();
+                const file = new File([blob], 'nateejti-dr-dabo.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], text: `احسب برنامجك الغذائي مجاناً: ${getShareUrl().url}` });
+                    return;
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+            document.getElementById('shareCardDownload').click();
+            showToast('إذا ما نزلت الصورة: اضغط مطوّلاً عليها واختار حفظ، وبعدين انشرها من الاستوديو', '⬇️');
+        }
+
+        // =================================================================
+        // أرسل الحاسبة لصديق (نظام إحالة)
+        // =================================================================
+        function shareProgram() {
+            const { url, isPage } = getShareUrl();
+            let msg = `جربت حاسبة عيادة الدكتور محمد دبو الجبوري للتغذية العلاجية 👌\nتحسبلك السعرات وتعطيك جدول أكل عراقي 7 أيام مجاناً${isPage ? ':' : '، تگدر تحجز عنده من هنا:'}\n${url}`;
+            if (CLINIC_CONFIG.referralNote) msg += `\n🎁 ${CLINIC_CONFIG.referralNote}`;
+            openExternal(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+        }
+
+        // =================================================================
+        // تحدي الالتزام (14 يوم) محفوظ على جهاز المراجع
+        // =================================================================
+        const CHALLENGE_KEY = 'dabo_challenge_v1';
+
+        function initChallenge() {
+            const all = storeGet(CHALLENGE_KEY, {});
+            const key = personKey();
+            const n = CLINIC_CONFIG.followUpDays;
+            if (!all[key] || !Array.isArray(all[key].done) || all[key].done.length !== n) {
+                all[key] = { start: toISODate(new Date()), done: Array(n).fill(false) };
+                storeSet(CHALLENGE_KEY, all);
+            }
+            renderChallenge();
+        }
+
+        function renderChallenge() {
+            const all = storeGet(CHALLENGE_KEY, {});
+            const data = all[personKey()];
+            if (!data) return;
+            const n = data.done.length;
+            const todayIdx = Math.floor((startOfDay(new Date()) - new Date(data.start + 'T00:00:00')) / 86400000);
+            document.getElementById('challengeGrid').innerHTML = data.done.map((done, i) => {
+                const future = i > todayIdx;
+                const isToday = i === todayIdx;
+                return `<button type="button" ${future ? 'disabled' : ''} onclick="toggleChallengeDay(${i})"
+                    class="aspect-square rounded-xl text-xs sm:text-sm font-black border-2 transition ${
+                        done ? 'bg-amber-400 border-amber-500 text-navy-900'
+                        : future ? 'bg-white/60 border-slate-200 text-slate-300 cursor-not-allowed'
+                        : 'bg-white border-slate-300 text-slate-600 hover:border-amber-400'
+                    } ${isToday ? 'ring-2 ring-tealMed-500 ring-offset-1' : ''}">${done ? '✓' : i + 1}</button>`;
+            }).join('');
+            const count = data.done.filter(Boolean).length;
+            document.getElementById('challengeCount').textContent = `${count} / ${n}`;
+            const msg = document.getElementById('challengeMsg');
+            if (count === n) {
+                msg.textContent = '🎉 كفو! كملت التحدي. هسه وقت المراجعة حتى نشوف النتيجة بالـ InBody.';
+                msg.classList.remove('hidden');
+            } else if (count >= Math.ceil(n / 2)) {
+                msg.textContent = '💪 عبرت نص الطريق! استمر، النتيجة تبيّن بالمراجعة.';
+                msg.classList.remove('hidden');
+            } else {
+                msg.classList.add('hidden');
+            }
+        }
+
+        function toggleChallengeDay(i) {
+            const all = storeGet(CHALLENGE_KEY, {});
+            const key = personKey();
+            if (!all[key]) return;
+            all[key].done[i] = !all[key].done[i];
+            storeSet(CHALLENGE_KEY, all);
+            renderChallenge();
+        }
+
+        // =================================================================
+        // حفظ المسودة تلقائياً حتى ما تضيع البيانات عند تحديث الصفحة
+        // =================================================================
+        const DRAFT_KEY = 'dabo_draft_v1';
+        let draftTimer = null;
+
+        function formFields() {
+            return Array.from(document.querySelectorAll('#clinicalForm input, #clinicalForm select, #clinicalForm textarea'))
+                .filter(el => el.id !== 'hpWebsite');
+        }
+        function fieldKey(el) {
+            if (el.type === 'radio') return 'r:' + el.name;
+            if (el.type === 'checkbox') return el.id ? 'c:' + el.id : `c:${el.className.split(' ')[0]}:${el.value}`;
+            return el.id ? 'v:' + el.id : null;
+        }
+        function saveDraft() {
+            const data = {};
+            formFields().forEach(el => {
+                const k = fieldKey(el);
+                if (!k) return;
+                if (el.type === 'radio') { if (el.checked) data[k] = el.value; }
+                else if (el.type === 'checkbox') data[k] = el.checked;
+                else data[k] = el.value;
+            });
+            storeSet(DRAFT_KEY, data);
+        }
+        function scheduleDraftSave() {
+            clearTimeout(draftTimer);
+            draftTimer = setTimeout(saveDraft, 400);
+        }
+        function clearDraft() {
+            try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* تجاهل */ }
+        }
+        function restoreDraft() {
+            const data = storeGet(DRAFT_KEY, null);
+            if (!data) return;
+            formFields().forEach(el => {
+                const k = fieldKey(el);
+                if (!k || !(k in data)) return;
+                if (el.type === 'radio') el.checked = data[k] === el.value;
+                else if (el.type === 'checkbox') el.checked = !!data[k];
+                else el.value = data[k];
+            });
+            const filled = id => { const el = document.getElementById(id); return el && el.value !== ''; };
+            if (['waist', 'bodyFat', 'muscleMass'].some(filled) && document.getElementById('inbodyFields').classList.contains('hidden')) toggleInBody();
+            if (['prevWeight', 'prevDate', 'prevWaist'].some(filled)) toggleBox('followFields', 'followToggleIcon', true);
+            if (LAB_DEFS.some(d => filled(d.id))) toggleBox('labFields', 'labToggleIcon', true);
+            if (['patientName', 'age', 'weight', 'height'].some(filled)) {
+                showToast('رجّعنا البيانات اللي عبّيتها قبل، كمّل من وين ما وكفت', '✨');
+            }
+        }
+
+        // =================================================================
+        // رمضان: شريط العد التنازلي واختيار النظام بضغطة
+        // =================================================================
+        function initRamadanBanner() {
+            const start = new Date(CLINIC_CONFIG.ramadanStart + 'T00:00:00');
+            if (isNaN(start.getTime())) return;
+            const days = Math.round((start - startOfDay(new Date())) / 86400000);
+            if (days > 75 || days < -29) return;
+            const title = days > 1 ? `🌙 باقي ${days} يوم على رمضان، جهّز جسمك من هسه`
+                : days === 1 ? '🌙 رمضان باچر! جهّز برنامجك الصحي'
+                : '🌙 رمضان كريم، برنامجك الصحي للصيام جاهز';
+            document.getElementById('ramadanBannerTitle').textContent = title;
+            document.getElementById('ramadanBanner').classList.remove('hidden');
+        }
+
+        function pickRamadanMode() {
+            document.getElementById('styleRamadan').checked = true;
+            saveDraft();
+            if (!document.getElementById('clinicalReportView').classList.contains('hidden')) editInputsAgain();
+            if (formMode === 'wizard') goToStep(3);
+            document.getElementById('styleRamadan').closest('label').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('اخترنا نظام رمضان 🌙 كمّل بياناتك واضغط إصدار التقرير', '✅');
+        }
+
+        // =================================================================
+        // روابط صفحات العيادة بالتذييل
+        // =================================================================
+        function renderSocialLinks() {
+            const s = CLINIC_CONFIG.social;
+            const items = [
+                ['instagram', '📸 إنستغرام'], ['facebook', '📘 فيسبوك'], ['tiktok', '🎵 تيك توك'], ['maps', '📍 موقع العيادة على الخريطة']
+            ].filter(([k]) => s[k]);
+            if (!items.length) return;
+            const box = document.getElementById('socialLinks');
+            box.innerHTML = items.map(([k, label]) =>
+                `<a href="${encodeURI(s[k])}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition">${label}</a>`
+            ).join('');
+            box.classList.remove('hidden');
+        }
+
+        // =================================================================
+        // تشغيل الميزات عند فتح الصفحة
+        // =================================================================
+        renderLabFields();
+        restoreDraft();
+        initRamadanBanner();
+        renderSocialLinks();
+        document.getElementById('clinicalForm').addEventListener('input', scheduleDraftSave);
+        document.getElementById('clinicalForm').addEventListener('change', scheduleDraftSave);
+        ['patientPhone', 'patientName'].forEach(id => document.getElementById(id).addEventListener('change', autofillPrevFromHistory));
+        if (CLINIC_CONFIG.referralNote) document.getElementById('referralHint').textContent = '🎁 ' + CLINIC_CONFIG.referralNote;
+
 
         initConsultSection();
 
